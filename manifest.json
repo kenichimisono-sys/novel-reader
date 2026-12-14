@@ -1,17 +1,17 @@
 {
   "name": "Galaxy Z Fold6 縦書きWeb小説リーダー",
   "short_name": "縦書きリーダー",
-  "start_url": "/novel-reader/",
+  "start_url": "/novel-reader/index.html",
   "scope": "/novel-reader/",
   "display": "standalone",
   "background_color": "#f7f3e8",
   "theme_color": "#5c4938",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%235c4938'/%3E%3Crect x='116' y='88' width='280' height='336' rx='24' fill='%23f7f3e8'/%3E%3Cpath d='M164 88v336' stroke='%23d4c4a8' stroke-width='8'/%3E%3Ctext x='276' y='285' font-family='serif' font-size='140' font-weight='bold' fill='%235c4938' text-anchor='middle'%3E縦%3C/text%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
