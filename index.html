@@ -7,12 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="縦書きリーダー">
-  <title>Galaxy Z Fold6 縦書きWeb小説リーダー v4.1</title>
+  <title>Galaxy Z Fold6 縦書きWeb小説リーダー v5.0</title>
 
   <!-- GitHub Pages PWAインストール用マニフェスト & 実体アイコン指定 -->
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
+
+  <!-- Google Identity Services (GIS) for Google Drive API OAuth2 -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,7 +107,7 @@
       flex-direction: column;
     }
 
-    /* Fold6 大画面見開き時の中央ノド（綴じ目）シャドウ */
+    /* Fold6・タブレット見開き時の中央ノド（綴じ目）シャドウ */
     #fold-spine {
       position: absolute;
       top: 0;
@@ -349,12 +352,15 @@
 
   <!-- メイン読書ビューポート -->
   <div id="reader-viewport">
-    <!-- Fold6 見開き時の中央ノド（折り目シャドウ） -->
+    <!-- 見開き時の中央ノド（折り目シャドウ） -->
     <div id="fold-spine"></div>
 
     <!-- 常時表示の控えめなヘッダー情報 -->
     <div id="top-mini-hud" class="mini-hud">
-      <span id="hud-title" class="truncate max-w-[62%]">サンプル小説</span>
+      <div class="flex items-center gap-2 min-w-0 max-w-[65%]">
+        <span id="hud-title" class="truncate">サンプル小説</span>
+        <span id="hud-drive-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Googleドライブ同期中"></span>
+      </div>
       <span id="hud-mode-badge" class="text-[10px] px-1.5 py-0.5 rounded border border-current opacity-80">自動</span>
     </div>
 
@@ -391,7 +397,7 @@
       <div class="flex items-center justify-between gap-1.5">
         <!-- 左側：本棚・作品目次・タイトル -->
         <div class="flex items-center gap-1.5 min-w-0 flex-1">
-          <button id="btn-open-library" class="p-2 rounded-xl border hover:opacity-80 transition flex items-center gap-1 shrink-0" style="border-color: var(--border-color);" title="本棚・オフライン保存一覧">
+          <button id="btn-open-library" class="p-2 rounded-xl border hover:opacity-80 transition flex items-center gap-1 shrink-0" style="border-color: var(--border-color);" title="本棚・クラウド同期一覧">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
             <span class="text-xs font-semibold hidden md:inline">本棚</span>
           </button>
@@ -409,16 +415,16 @@
           </div>
         </div>
 
-        <!-- 右側：アプリインストール / ブラウザ連携 / 見開き切替 / 作品読込 -->
+        <!-- 右側：Googleドライブ同期 / 連携 / 見開き切替 / 作品読込 -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- PWAインストール可能時に自動出現するインストールボタン -->
-          <button id="btn-top-install-pwa" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold items-center gap-1 shadow-sm transition hover:opacity-90" title="ホーム画面にアプリとしてインストール">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>アプリ化</span>
+          <!-- Googleドライブ同期ボタン -->
+          <button id="btn-open-gdrive" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80" style="border-color: var(--border-color);" title="Googleドライブ同期設定">
+            <span id="gdrive-status-indicator" class="w-2 h-2 rounded-full bg-gray-400"></span>
+            <span>同期</span>
           </button>
 
-          <!-- ブラウザ直接連携（ブックマークレット・共有設定）ボタン -->
-          <button id="btn-open-bridge" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80" style="border-color: var(--border-color);" title="ブラウザから直接取り込む連携設定">
+          <!-- ブラウザ直接連携ボタン -->
+          <button id="btn-open-bridge" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80 hidden sm:flex" style="border-color: var(--border-color);" title="ブラウザから直接取り込む連携設定">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
             <span>連携</span>
           </button>
@@ -522,13 +528,13 @@
     </div>
   </aside>
 
-  <!-- モーダル1：作品読み込み・一括DL・ブラウザ直接連携 (v4.1) -->
+  <!-- モーダル1：作品読み込み・一括DL・ブラウザ直接連携 (v5.0) -->
   <div id="modal-loader" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
       <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
         <div class="flex items-center gap-2">
           <h3 class="font-bold text-base">小説読込・ブラウザ連携</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: var(--accent-color);">v4.1 PWA</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: var(--accent-color);">v5.0 Drive対応</span>
         </div>
         <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
       </div>
@@ -596,7 +602,7 @@
               </button>
               <button id="btn-batch-download" class="py-2.5 px-3 rounded-xl border font-bold text-xs sm:text-sm transition hover:opacity-80 flex items-center justify-center gap-1.5" style="border-color: var(--accent-color); color: var(--accent-color);">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                <span>全話一括DL保存</span>
+                <span>全話一括DL＆Drive保存</span>
               </button>
             </div>
           </div>
@@ -604,10 +610,9 @@
 
         <!-- タブ2: ブラウザから直接アプリへ取り込む連携ガイド＆ブックマークレット -->
         <div id="tab-bridge" class="loader-pane hidden space-y-4 text-xs">
-          <!-- 1. ブックマークレット（R18・ログイン画面でも確実に本文を直接送信） -->
           <div class="p-3.5 rounded-xl border space-y-2.5" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-sm" style="color: var(--accent-color);">① ブラウザ直接送信ブックマークレット（最強）</span>
+              <span class="font-bold text-sm" style="color: var(--accent-color);">ブラウザ直接送信ブックマークレット</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 font-semibold">R18・年齢確認も突破</span>
             </div>
             <p class="opacity-85 leading-relaxed">
@@ -618,22 +623,9 @@
               <input id="input-bridge-app-url" type="url" class="w-full px-2.5 py-1.5 rounded-lg border text-[11px] bg-transparent" style="border-color: var(--border-color);">
             </div>
             <button id="btn-copy-bookmarklet" class="w-full py-2.5 rounded-xl font-bold text-white shadow-sm transition hover:opacity-90 flex items-center justify-center gap-1.5" style="background-color: var(--accent-color);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
               <span>ブックマークレットをコピーする</span>
             </button>
-            <ol class="list-decimal list-inside space-y-1 text-[11px] opacity-80 pt-1">
-              <li>上のボタンでコードをコピーします。</li>
-              <li>ブラウザで適当なページをブックマークし、「編集」から名前を<strong>「縦読みへ送る」</strong>、URL欄にコピーしたコードを貼り付けて保存します。</li>
-              <li>なろう・カクヨムの作品ページを開いた状態で、アドレスバーに「縦読み」と打ってそのブックマークを選ぶと即座にこのアプリが開きます。</li>
-            </ol>
-          </div>
-
-          <!-- 2. Android「共有（Share）」メニュー連携 -->
-          <div class="p-3.5 rounded-xl border space-y-1.5" style="border-color: var(--border-color);">
-            <div class="font-bold text-sm">② Android「共有」メニューからの直接起動</div>
-            <p class="opacity-85 leading-relaxed">
-              Chromeメニューの「ホーム画面に追加」から<strong>「インストール」</strong>してアプリ化すると、Androidの<strong>「共有」一覧にこのアプリが出現</strong>し、ブラウザからURLを直接送れるようになります。
-            </p>
           </div>
         </div>
 
@@ -660,7 +652,6 @@
 
         <!-- タブ4: アプリ本体のHTML保存 ＆ ローカル .txt 読込 -->
         <div id="tab-file" class="loader-pane hidden space-y-4">
-          <!-- アプリ自体のHTMLダウンロード保存 -->
           <div class="p-3.5 rounded-xl border space-y-2" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
             <div class="text-xs font-bold">この縦読みアプリ本体を端末に保存（GitHub Pages用）</div>
             <p class="text-[11px] opacity-80 leading-relaxed">
@@ -689,37 +680,34 @@
     </div>
   </div>
 
-  <!-- モーダル2：読書設定・PWAインストール・カスタマイズ -->
+  <!-- モーダル2：読書設定・全画面切替・カスタマイズ -->
   <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
       <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
-        <h3 class="font-bold text-base">表示・アプリ設定</h3>
+        <h3 class="font-bold text-base">表示・画面設定</h3>
         <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 text-xs">
-        <!-- PWA アプリインストール案内ボックス -->
-        <div class="p-3.5 rounded-xl border space-y-2" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">ホーム画面にアプリとしてインストール</span>
-            <span id="pwa-sw-status" class="text-[10px] px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">確認中</span>
+        <!-- 全画面（フルスクリーン）切替 -->
+        <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
+          <div>
+            <div class="font-bold">全画面表示（フルスクリーン）</div>
+            <div class="text-[11px] opacity-75 mt-0.5">ショートカット起動時もアドレスバーを隠して表示</div>
           </div>
-          <p class="text-[11px] opacity-80 leading-relaxed">
-            GitHub Pages（<code>manifest.json</code> + <code>icon-512.png</code> + <code>sw.js</code>）配置後、下のボタンまたはChromeメニュー「ホーム画面に追加」＞「インストール」から全画面アプリ化できます。
-          </p>
-          <button id="btn-settings-install-pwa" class="w-full py-2 rounded-xl font-bold text-white shadow-sm transition hover:opacity-90" style="background-color: var(--accent-color);">
-            アプリとしてインストールを実行
+          <button id="btn-toggle-fullscreen" class="px-3.5 py-2 rounded-xl font-bold text-white shrink-0 transition hover:opacity-90" style="background-color: var(--accent-color);">
+            全画面切替
           </button>
         </div>
 
         <div>
-          <label class="block font-bold mb-2">Galaxy Z Fold6 ページ構成</label>
+          <label class="block font-bold mb-2">Galaxy Z Fold6 / タブレット ページ構成</label>
           <div class="grid grid-cols-3 gap-2">
             <button data-layout="auto" class="setting-layout-btn py-2 px-2 rounded-xl border font-semibold text-center transition">自動 (推奨)</button>
             <button data-layout="spread" class="setting-layout-btn py-2 px-2 rounded-xl border font-semibold text-center transition">見開き (2頁)</button>
             <button data-layout="single" class="setting-layout-btn py-2 px-2 rounded-xl border font-semibold text-center transition">単頁 (1頁)</button>
           </div>
-          <p class="text-[11px] opacity-70 mt-1.5">「自動」では端末を開いた大画面（横幅680px以上）で見開き2頁、閉じたカバー画面で単頁へ自動で切り替わります。</p>
+          <p class="text-[11px] opacity-70 mt-1.5">「自動」では大画面（横幅680px以上）で見開き2頁、カバー画面で単頁へ自動で切り替わります。</p>
         </div>
 
         <div>
@@ -767,15 +755,90 @@
     </div>
   </div>
 
-  <!-- モーダル3：本棚・しおり・オフライン保存一覧 -->
+  <!-- モーダル3：本棚・しおり・クラウド同期一覧 -->
   <div id="modal-library" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
-      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
-        <h3 class="font-bold text-base">本棚・オフライン保存・しおり</h3>
-        <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
+    <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+        <h3 class="font-bold text-base">本棚・オフライン保存・Drive同期</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-lib-sync-now" class="px-2.5 py-1 rounded-lg border text-xs font-semibold hover:opacity-80" style="border-color: var(--border-color); color: var(--accent-color);">↻ Drive同期</button>
+          <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
+        </div>
       </div>
 
       <div id="library-list" class="p-4 overflow-y-auto space-y-2.5 flex-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- モーダル4：Googleドライブ直接連携・複数端末同期設定 -->
+  <div id="modal-gdrive" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-base">Googleドライブ複数端末同期</h3>
+          <span id="gdrive-modal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-500 text-white">未接続</span>
+        </div>
+        <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <p class="opacity-85 leading-relaxed">
+          Googleドライブ内に専用フォルダ（<code>NovelReader_Sync</code>）を自動作成し、ダウンロードした小説データとしおり（読書位置）を <strong>Galaxy Z Fold6 と Lenovo Tab の間で自動共有</strong>します。
+        </p>
+
+        <!-- ステップ1: Google Cloud OAuth クライアントID設定 -->
+        <div class="p-3.5 rounded-xl border space-y-2.5" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.05);">
+          <label class="block font-bold">1. Google Cloud OAuth クライアントID</label>
+          <input id="input-gdrive-client-id" type="text" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border text-xs bg-transparent focus:outline-none" style="border-color: var(--border-color);">
+          <div class="flex items-center gap-2">
+            <button id="btn-save-client-id" class="px-3.5 py-2 rounded-xl border font-bold hover:opacity-80 transition" style="border-color: var(--accent-color); color: var(--accent-color);">
+              IDを保存
+            </button>
+            <span class="text-[11px] opacity-70">※2台目の端末にも同じIDを貼り付けてください</span>
+          </div>
+        </div>
+
+        <!-- ステップ2: Googleログイン ＆ 同期コントロール -->
+        <div class="p-3.5 rounded-xl border space-y-3" style="border-color: var(--border-color);">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">2. Googleドライブ接続・同期操作</span>
+            <span id="gdrive-last-sync" class="text-[11px] opacity-65">最終同期: なし</span>
+          </div>
+
+          <div id="gdrive-sync-log" class="hidden p-2.5 rounded-lg bg-black/5 dark:bg-white/5 text-[11px] leading-relaxed"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-gdrive-signin" class="py-2.5 px-3 rounded-xl font-bold text-white shadow-sm transition hover:opacity-90 flex items-center justify-center gap-1.5" style="background-color: #2563eb;">
+              <span>Googleでログインして同期</span>
+            </button>
+            <button id="btn-gdrive-sync-now" disabled class="py-2.5 px-3 rounded-xl border font-bold disabled:opacity-35 transition hover:opacity-80 flex items-center justify-center gap-1.5" style="border-color: var(--border-color);">
+              <span>↻ 今すぐ双方向同期</span>
+            </button>
+          </div>
+
+          <label class="flex items-center gap-2 pt-1 cursor-pointer">
+            <input id="chk-gdrive-autosync" type="checkbox" checked class="rounded">
+            <span>しおり更新・ダウンロード時に自動でDriveへ保存する</span>
+          </label>
+        </div>
+
+        <!-- 代替手段: 手動JSONエクスポート / インポート -->
+        <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+          <div class="font-bold">バックアップファイル書き出し・復元（API設定不要）</div>
+          <p class="text-[11px] opacity-75">
+            本棚としおりデータを1つのJSONファイルとして保存し、Googleドライブアプリ経由で別端末へ移すこともできます。
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-backup-json" class="py-2 px-3 rounded-xl border font-semibold hover:opacity-80 transition" style="border-color: var(--border-color);">
+              📤 バックアップ出力
+            </button>
+            <label class="py-2 px-3 rounded-xl border font-semibold hover:opacity-80 transition text-center cursor-pointer" style="border-color: var(--border-color);">
+              📥 ファイルから復元
+              <input id="input-import-backup-json" type="file" accept=".json,application/json" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -784,75 +847,21 @@
 
   <script>
     /**
-     * Galaxy Z Fold6 最適化 縦書きWeb小説リーダー v4.1 (GitHub Pages PWA完全対応版)
-     * - 外部 ./manifest.json + ./icon-512.png + ./sw.js によるChrome正式PWAインストール対応
-     * - beforeinstallprompt イベント捕捉によるワンタップアプリ化ボタン搭載
-     * - ブラウザ直接連携（ブックマークレットDOM転送 + Web Share Target ?url=/?share_url=/?text= 自動取込）
-     * - IndexedDB による作品全話オフライン一括ダウンロード保存＆キャッシュ読込
+     * Galaxy Z Fold6 & Lenovo Tab 最適化 縦書きWeb小説リーダー v5.0
+     * - Google Drive API v3 (drive.file スコープ) による直接クラウド保存・複数端末自動同期
+     * - IndexedDB によるローカル高速キャッシュ ＋ Googleドライブからのオンデマンド復元
+     * - 外部 ./manifest.json + ./icon-512.png + ./sw.js によるPWAインストール対応
      */
     (function () {
       const baseAppUrl = window.location.href.split('#')[0].split('?')[0];
 
       // ==========================================
-      // 0. Service Worker 登録 ＆ PWAインストール制御
+      // 0. Service Worker 登録
       // ==========================================
-      let deferredInstallPrompt = null;
-
-      function updatePwaStatusBadge(text) {
-        const badge = document.getElementById('pwa-sw-status');
-        if (badge) badge.textContent = text;
-      }
-
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' })
-            .then(() => {
-              updatePwaStatusBadge('SW有効・準備完了');
-            })
-            .catch(() => {
-              updatePwaStatusBadge('SW未配置');
-            });
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         });
-      } else {
-        updatePwaStatusBadge('HTTPS環境で有効');
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        updatePwaStatusBadge('インストール可能');
-        const topBtn = document.getElementById('btn-top-install-pwa');
-        if (topBtn) {
-          topBtn.classList.remove('hidden');
-          topBtn.classList.add('flex');
-        }
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        updatePwaStatusBadge('インストール済');
-        const topBtn = document.getElementById('btn-top-install-pwa');
-        if (topBtn) {
-          topBtn.classList.add('hidden');
-          topBtn.classList.remove('flex');
-        }
-        showToast('ホーム画面にアプリとしてインストールしました！');
-      });
-
-      async function triggerPwaInstall() {
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-          showToast('すでにアプリとして起動しています');
-          return;
-        }
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          const choiceResult = await deferredInstallPrompt.userChoice;
-          if (choiceResult.outcome === 'accepted') {
-            deferredInstallPrompt = null;
-          }
-        } else {
-          showToast('Chrome右上「︙」＞「ホーム画面に追加」＞「インストール」を押してください');
-        }
       }
 
       // ==========================================
@@ -906,46 +915,450 @@
           } catch (e) {
             return null;
           }
+        },
+        async getAllEpisodesForWork(workId) {
+          try {
+            const db = await this.open();
+            return new Promise((resolve) => {
+              const tx = db.transaction('episodes', 'readonly');
+              const req = tx.objectStore('episodes').getAll();
+              req.onsuccess = () => {
+                const all = req.result || [];
+                resolve(all.filter(ep => ep.id === workId));
+              };
+              req.onerror = () => resolve([]);
+            });
+          } catch (e) {
+            return [];
+          }
+        },
+        async getAllEpisodes() {
+          try {
+            const db = await this.open();
+            return new Promise((resolve) => {
+              const tx = db.transaction('episodes', 'readonly');
+              const req = tx.objectStore('episodes').getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            });
+          } catch (e) {
+            return [];
+          }
         }
       };
 
       // ==========================================
-      // 2. サンプル小説データ
+      // 2. Google Drive API 直接連携・同期エンジン
+      // ==========================================
+      const GDRIVE_STORAGE_KEYS = {
+        CLIENT_ID: 'fold6_gdrive_client_id_v5',
+        AUTO_SYNC: 'fold6_gdrive_autosync_v5',
+        LAST_SYNC: 'fold6_gdrive_last_sync_v5'
+      };
+
+      const GoogleDriveSync = {
+        tokenClient: null,
+        accessToken: null,
+        folderId: null,
+        isSyncing: false,
+        autoSyncTimer: null,
+
+        getClientId() {
+          return localStorage.getItem(GDRIVE_STORAGE_KEYS.CLIENT_ID) || '';
+        },
+        setClientId(id) {
+          localStorage.setItem(GDRIVE_STORAGE_KEYS.CLIENT_ID, id.trim());
+        },
+        isAutoSyncEnabled() {
+          const val = localStorage.getItem(GDRIVE_STORAGE_KEYS.AUTO_SYNC);
+          return val === null ? true : val === 'true';
+        },
+        setAutoSyncEnabled(flag) {
+          localStorage.setItem(GDRIVE_STORAGE_KEYS.AUTO_SYNC, String(flag));
+        },
+        isConnected() {
+          return Boolean(this.accessToken);
+        },
+
+        updateUiStatus(stateText, isConnected) {
+          const dotTop = document.getElementById('gdrive-status-indicator');
+          const dotHud = document.getElementById('hud-drive-dot');
+          const badge = document.getElementById('gdrive-modal-badge');
+          const syncNowBtn = document.getElementById('btn-gdrive-sync-now');
+          const signInBtn = document.getElementById('btn-gdrive-signin');
+
+          if (dotTop) {
+            dotTop.className = `w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500' : 'bg-gray-400'}`;
+          }
+          if (dotHud) {
+            dotHud.classList.toggle('hidden', !isConnected);
+          }
+          if (badge) {
+            badge.textContent = stateText;
+            badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${isConnected ? 'bg-emerald-600' : 'bg-gray-500'}`;
+          }
+          if (syncNowBtn) {
+            syncNowBtn.disabled = !isConnected;
+          }
+          if (signInBtn && isConnected) {
+            signInBtn.innerHTML = '<span>✓ Googleドライブ接続済（再認証）</span>';
+          }
+          const lastSyncStr = localStorage.getItem(GDRIVE_STORAGE_KEYS.LAST_SYNC);
+          const lastSyncEl = document.getElementById('gdrive-last-sync');
+          if (lastSyncEl && lastSyncStr) {
+            lastSyncEl.textContent = `最終同期: ${lastSyncStr}`;
+          }
+        },
+
+        logModal(msg) {
+          const el = document.getElementById('gdrive-sync-log');
+          if (el) {
+            el.classList.remove('hidden');
+            el.textContent = msg;
+          }
+        },
+
+        /**
+         * Google Identity Services (OAuth2 Token Client) 初期化＆ログイン実行
+         */
+        signInAndSync() {
+          const clientId = this.getClientId();
+          if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
+            showToast('先に有効なGoogle Cloud クライアントIDを入力・保存してください');
+            document.getElementById('input-gdrive-client-id')?.focus();
+            return;
+          }
+          if (!window.google || !google.accounts || !google.accounts.oauth2) {
+            showToast('Google認証スクリプトを読み込み中です。数秒後にもう一度お試しください');
+            return;
+          }
+
+          this.tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: async (tokenResponse) => {
+              if (tokenResponse && tokenResponse.access_token) {
+                this.accessToken = tokenResponse.access_token;
+                this.updateUiStatus('接続済', true);
+                showToast('Googleドライブに接続しました');
+                await this.fullSync();
+              } else {
+                showToast('Googleログインがキャンセルされました');
+              }
+            }
+          });
+
+          this.tokenClient.requestAccessToken({ prompt: '' });
+        },
+
+        async driveFetch(url, options = {}) {
+          if (!this.accessToken) throw new Error('未ログイン');
+          const headers = {
+            Authorization: `Bearer ${this.accessToken}`,
+            ...(options.headers || {})
+          };
+          const res = await fetch(url, { ...options, headers });
+          if (res.status === 401) {
+            this.accessToken = null;
+            this.updateUiStatus('再ログインが必要', false);
+            throw new Error('アクセストークンの有効期限が切れました。再度ログインしてください');
+          }
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`Drive API エラー (${res.status}): ${errTxt.slice(0, 120)}`);
+          }
+          return res;
+        },
+
+        /**
+         * Googleドライブ内の専用フォルダ「NovelReader_Sync」を検索または新規作成
+         */
+        async ensureSyncFolder() {
+          if (this.folderId) return this.folderId;
+          const q = encodeURIComponent("name = 'NovelReader_Sync' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+          const searchRes = await this.driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+          const data = await searchRes.json();
+          if (data.files && data.files.length > 0) {
+            this.folderId = data.files[0].id;
+            return this.folderId;
+          }
+
+          // フォルダ新規作成
+          const createRes = await this.driveFetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'NovelReader_Sync',
+              mimeType: 'application/vnd.google-apps.folder'
+            })
+          });
+          const created = await createRes.json();
+          this.folderId = created.id;
+          return this.folderId;
+        },
+
+        async findFileInSyncFolder(fileName) {
+          const folderId = await this.ensureSyncFolder();
+          const q = encodeURIComponent(`name = '${fileName}' and '${folderId}' in parents and trashed = false`);
+          const res = await this.driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`);
+          const data = await res.json();
+          return (data.files && data.files.length > 0) ? data.files[0] : null;
+        },
+
+        async readJsonFile(fileId) {
+          const res = await this.driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+          return await res.json();
+        },
+
+        async writeJsonFile(fileName, jsonObj, existingFileId = null) {
+          const folderId = await this.ensureSyncFolder();
+          const metadata = existingFileId
+            ? { name: fileName, mimeType: 'application/json' }
+            : { name: fileName, mimeType: 'application/json', parents: [folderId] };
+
+          const boundary = '-------fold6_novel_sync_boundary_2026';
+          const delimiter = `\r\n--${boundary}\r\n`;
+          const closeDelim = `\r\n--${boundary}--`;
+
+          const multipartBody =
+            delimiter +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(metadata) +
+            delimiter +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(jsonObj) +
+            closeDelim;
+
+          const uploadUrl = existingFileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          const method = existingFileId ? 'PATCH' : 'POST';
+
+          const res = await this.driveFetch(uploadUrl, {
+            method,
+            headers: {
+              'Content-Type': `multipart/related; boundary="${boundary}"`
+            },
+            body: multipartBody
+          });
+          return await res.json();
+        },
+
+        /**
+         * 1作品分の全エピソード本文をGoogleドライブへアップロード保存
+         */
+        async uploadWorkBundleToDrive(workMeta) {
+          if (!this.isConnected() || !workMeta || !workMeta.id) return;
+          try {
+            const safeId = workMeta.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `novel_${safeId}.json`;
+            const episodes = await OfflineStore.getAllEpisodesForWork(workMeta.id);
+
+            const payload = {
+              id: workMeta.id,
+              title: workMeta.title,
+              workIndexUrl: workMeta.workIndexUrl || '',
+              toc: workMeta.toc || [],
+              episodes: episodes,
+              updatedAt: Date.now()
+            };
+
+            const existing = await this.findFileInSyncFolder(fileName);
+            await this.writeJsonFile(fileName, payload, existing ? existing.id : null);
+          } catch (e) {
+            console.warn('Drive work upload failed:', e);
+          }
+        },
+
+        /**
+         * Googleドライブから1作品分の全エピソード本文をダウンロードしてIndexedDBへ復元
+         */
+        async downloadWorkBundleFromDrive(workId) {
+          if (!this.isConnected()) {
+            showToast('先にGoogleドライブへログインしてください');
+            return null;
+          }
+          try {
+            const safeId = workId.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `novel_${safeId}.json`;
+            const file = await this.findFileInSyncFolder(fileName);
+            if (!file) {
+              showToast('Googleドライブ上にこの作品の本文データが見つかりませんでした');
+              return null;
+            }
+            showToast('Googleドライブから本文データを取得中...');
+            const bundle = await this.readJsonFile(file.id);
+            if (bundle && Array.isArray(bundle.episodes)) {
+              for (const ep of bundle.episodes) {
+                ep.offlineDownloaded = true;
+                ep.syncedOnDrive = true;
+                await OfflineStore.saveEpisode(ep);
+              }
+            }
+            // 本棚メタデータ更新
+            const lib = getLibrary();
+            const idx = lib.findIndex(b => b.id === workId);
+            if (idx >= 0) {
+              lib[idx].offlineDownloaded = true;
+              lib[idx].syncedOnDrive = true;
+              if (bundle.toc && bundle.toc.length > 0) lib[idx].toc = bundle.toc;
+              localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(lib));
+            }
+            showToast(`Googleドライブから全${bundle.episodes?.length || 0}話を復元しました！`);
+            return bundle;
+          } catch (e) {
+            showToast(`Drive復元エラー: ${e.message}`);
+            return null;
+          }
+        },
+
+        /**
+         * 本棚・しおりの双方向同期（最新タイムスタンプ優先マージ）
+         */
+        async fullSync(silent = false) {
+          if (!this.isConnected() || this.isSyncing) return;
+          this.isSyncing = true;
+          this.updateUiStatus('同期中...', true);
+          if (!silent) this.logModal('Googleドライブと本棚・しおりを同期しています...');
+
+          try {
+            const indexFile = await this.findFileInSyncFolder('library_index.json');
+            let remoteLib = [];
+            if (indexFile) {
+              const remoteData = await this.readJsonFile(indexFile.id);
+              remoteLib = Array.isArray(remoteData.library) ? remoteData.library : [];
+            }
+
+            const localLib = getLibrary();
+            const mergedMap = new Map();
+
+            // 1. ローカルの本棚を登録
+            for (const item of localLib) {
+              mergedMap.set(item.id, { ...item });
+            }
+
+            // 2. リモート（Googleドライブ）の本棚をマージ（updatedAtが新しい方を優先）
+            for (const rItem of remoteLib) {
+              const lItem = mergedMap.get(rItem.id);
+              if (!lItem) {
+                // 別端末で追加された作品：ローカル未DL状態として本棚へ追加
+                mergedMap.set(rItem.id, {
+                  ...rItem,
+                  offlineDownloaded: false,
+                  syncedOnDrive: true
+                });
+              } else {
+                // 両端末にある場合、新しい方のしおり・話数を採用し、ローカルDL状態は維持
+                const keepLocalOffline = Boolean(lItem.offlineDownloaded);
+                if ((rItem.updatedAt || 0) > (lItem.updatedAt || 0)) {
+                  mergedMap.set(rItem.id, {
+                    ...rItem,
+                    offlineDownloaded: keepLocalOffline,
+                    syncedOnDrive: true
+                  });
+                } else {
+                  mergedMap.set(rItem.id, {
+                    ...lItem,
+                    syncedOnDrive: true
+                  });
+                }
+              }
+            }
+
+            const mergedList = Array.from(mergedMap.values())
+              .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+              .slice(0, 30);
+
+            localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(mergedList));
+
+            // 3. マージ結果をGoogleドライブの library_index.json へ保存
+            // （htmlBodyなどの肥大化フィールドを除外した軽量メタデータを保存）
+            const cloudMetadataList = mergedList.map(item => {
+              const copy = { ...item, syncedOnDrive: true };
+              delete copy.htmlBody;
+              delete copy.rawText;
+              return copy;
+            });
+
+            await this.writeJsonFile(
+              'library_index.json',
+              {
+                version: 5,
+                updatedAt: Date.now(),
+                library: cloudMetadataList
+              },
+              indexFile ? indexFile.id : null
+            );
+
+            // 現在開いている作品のしおりがリモート側で更新されていた場合は反映
+            if (currentBook) {
+              const updatedCurrent = mergedList.find(b => b.id === currentBook.id);
+              if (updatedCurrent && updatedCurrent.sourceUrl === currentBook.sourceUrl) {
+                if (typeof updatedCurrent.savedPage === 'number' && updatedCurrent.savedPage !== currentPage) {
+                  goToPage(updatedCurrent.savedPage, false);
+                }
+              }
+            }
+
+            const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+            localStorage.setItem(GDRIVE_STORAGE_KEYS.LAST_SYNC, nowStr);
+            this.updateUiStatus('同期完了', true);
+            if (!silent) {
+              this.logModal(`同期完了（${nowStr}）：全${mergedList.length}作品をクラウドと統合しました。`);
+              showToast('Googleドライブと同期しました');
+            }
+            renderLibraryList();
+          } catch (err) {
+            this.updateUiStatus('同期エラー', this.isConnected());
+            if (!silent) {
+              this.logModal(`同期エラー: ${err.message}`);
+              showToast('Googleドライブ同期に失敗しました');
+            }
+          } finally {
+            this.isSyncing = false;
+          }
+        },
+
+        scheduleAutoSync() {
+          if (!this.isConnected() || !this.isAutoSyncEnabled()) return;
+          clearTimeout(this.autoSyncTimer);
+          this.autoSyncTimer = setTimeout(() => {
+            this.fullSync(true);
+          }, 3500);
+        }
+      };
+
+      // ==========================================
+      // 3. サンプル小説データ
       // ==========================================
       const SAMPLE_NOVEL = {
-        id: 'sample-fold6-story-v41',
+        id: 'sample-fold6-story-v50',
         title: '折り畳み式書架の夜想曲',
-        episodeTitle: '第一話　二つの画面と銀の栞',
+        episodeTitle: '第一話　二つの端末を繋ぐ雲の書庫',
         sourceUrl: '',
         workIndexUrl: '',
         prevUrl: '',
         nextUrl: '',
         toc: [
-          { type: 'chapter', title: '第一章　折り畳み端末の記憶' },
-          { type: 'episode', title: '第一話　二つの画面と銀の栞', url: '#sample-ep1', number: 1 }
+          { type: 'chapter', title: '第一章　折り畳み端末とタブレットの記憶' },
+          { type: 'episode', title: '第一話　二つの端末を繋ぐ雲の書庫', url: '#sample-ep1', number: 1 }
         ],
         rawText: `　雨音が窓硝子を叩く夜、少年は机の上に置かれた｜薄型の端末《デバイス》をそっと開いた。
-　中央の蝶番が滑らかに動き、それまで手のひらに収まっていた細長い画面が、瞬く間に文庫本を見開いたような広大な｜紙面《キャンバス》へと姿を変える。
+　外出先では折り畳みスマートフォンの軽快な画面で頁を送り、自宅のソファでは大画面タブレットへと持ち替えて物語の続きを開く。
 
-「……やっぱり、縦書きはいいな」
+「……さっきまで読んでいた頁が、そのまま開いている」
 
-　画面の右端から左端へと、明朝体の文字が整然と流れ落ちていく。
-　中央には本物の単行本のようなわずかな｜陰影《シャドウ》が落ち、右の頁から左の頁へと視線を移すたび、まるで紙のページをめくっているかのような《《静謐な没入感》》が指先に伝わってくる。
+　上部メニューの｜「同期」《Googleドライブ》ボタンから自分のドライブへ接続しておけば、一括ダウンロードした作品も、途中で挟んだ銀の栞も、すべて雲の上の専用書庫（NovelReader_Sync）へと自動的に保存される。
 
-　かつて人が紙の書物を愛したのは、単に文字を追うためだけではない。
-　余白の広さ、行間の呼吸、そして物語の進行に合わせて少しずつ厚みを変えていく頁の重み――それらすべてが、物語の世界へ深く潜り込むための儀式だったのだ。
+　片方の端末で全話をまとめてダウンロードしておけば、もう片方の端末の本棚にも自動で作品が現れ、ワンタップで本文を取り出してオフラインで読み進められるのだ。
 
-　少年は画面の左端を軽く｜タップ《指先で触れ》した。
-　音もなく次の見開きへと場面が切り替わる。
-
-　移動中の満員電車では、端末を閉じたまま片手で頁を送り、自宅の書斎に戻れば画面を広げて二段組みの贅沢な見開きでじっくりと味わう。
-　｜現代の魔法《テクノロジー》は、千年の歴史を持つ縦書きの美意識と、ようやく理想的な形で溶け合ったのだった。
-
-　――画面の中央をタップしてメニューを開き、上部の「連携」または「作品読込」から、ブラウザ直接転送や全話一括ダウンロードを試してみよう。`
+　画面の左端をタップすれば次の頁へ、右端をタップすれば前の頁へ。
+　中央をタップしてメニューを開き、上部の「同期」からGoogleドライブ連携を設定してみよう。`
       };
 
       // ==========================================
-      // 3. 状態管理とLocalStorageキー
+      // 4. 状態管理とLocalStorageキー
       // ==========================================
       const STORAGE_KEYS = {
         SETTINGS: 'fold6_reader_settings_v4',
@@ -1000,7 +1413,7 @@
       };
 
       // ==========================================
-      // 4. ルビ・傍点・HTML整形パーサー
+      // 5. ルビ・傍点・HTML整形パーサー
       // ==========================================
       function escapeHtml(str) {
         if (!str) return '';
@@ -1072,7 +1485,7 @@
       }
 
       // ==========================================
-      // 5. Galaxy Z Fold6 開閉判定＆縦書きページネーション
+      // 6. Galaxy Z Fold6 & タブレット 縦書きページネーション
       // ==========================================
       function detectFold6SpreadMode() {
         if (settings.layoutMode === 'spread') return true;
@@ -1164,6 +1577,7 @@
         updatePageHud();
         updateEdgeNavPills();
         saveCurrentProgressToLibrary();
+        GoogleDriveSync.scheduleAutoSync();
       }
 
       function updateEdgeNavPills() {
@@ -1213,7 +1627,7 @@
       }
 
       // ==========================================
-      // 6. 作品描画＆目次・Webソース連携更新
+      // 7. 作品描画＆目次・Webソース連携更新
       // ==========================================
       function updateTocBadge() {
         const episodes = (currentBook && currentBook.toc)
@@ -1255,7 +1669,7 @@
           dom.linkOriginalPage.href = book.sourceUrl;
           dom.linkWorkIndex.href = book.workIndexUrl || book.sourceUrl;
           const epCount = (book.toc || []).filter(t => t.type === 'episode').length;
-          const offlineTag = book.offlineDownloaded ? '【オフライン保存済】' : '';
+          const offlineTag = book.offlineDownloaded ? '【保存済】' : '';
           dom.webSourceStatusText.textContent = epCount > 0
             ? `${offlineTag}全${epCount}話の目次取得済`
             : `${offlineTag}Web小説ソース連携中`;
@@ -1273,7 +1687,7 @@
       }
 
       // ==========================================
-      // 7. URL正規化・目次/各話判定・HTML解析
+      // 8. URL正規化・目次/各話判定・HTML解析
       // ==========================================
       function normalizeUrl(rawUrl) {
         let u = rawUrl.trim();
@@ -1579,12 +1993,13 @@
             updateTocBadge();
             dom.webSourceStatusText.textContent = `全${parsedIndex.episodes.length}話の目次取得済`;
             saveCurrentProgressToLibrary();
+            GoogleDriveSync.scheduleAutoSync();
           }
         } catch (e) {}
       }
 
       /**
-       * メイン読込エントリーポイント（オフラインキャッシュ優先 → ネット取得）
+       * メイン読込エントリーポイント（ローカルキャッシュ → Googleドライブ復元 → ネット取得）
        */
       async function loadNovelFromUrl(rawInputUrl, existingToc = null) {
         const statusEl = document.getElementById('url-fetch-status');
@@ -1603,7 +2018,7 @@
             renderBook(cachedEp, 0);
             closeAllModals();
             hideMenu();
-            showToast(`オフライン保存から「${cachedEp.episodeTitle}」を開きました`);
+            showToast(`保存済みデータから「${cachedEp.episodeTitle}」を開きました`);
             return;
           }
 
@@ -1621,6 +2036,7 @@
               renderBook(shortBook, 0);
               closeAllModals();
               hideMenu();
+              GoogleDriveSync.scheduleAutoSync();
               showToast(`短編「${shortBook.title}」を読み込みました`);
               return;
             }
@@ -1644,6 +2060,7 @@
             renderBook(bookData, 0);
             closeAllModals();
             hideMenu();
+            GoogleDriveSync.scheduleAutoSync();
             showToast(`全${parsedIndex.episodes.length}話の目次を取得し、第1話を開きました`);
             return;
           }
@@ -1666,6 +2083,7 @@
           renderBook(bookData, 0);
           closeAllModals();
           hideMenu();
+          GoogleDriveSync.scheduleAutoSync();
           showToast(`「${bookData.episodeTitle}」を読み込みました`);
 
           if ((!bookData.toc || bookData.toc.length === 0) && bookData.workIndexUrl) {
@@ -1690,7 +2108,7 @@
       }
 
       /**
-       * 作品全話一括ダウンロード（オフライン保存）
+       * 作品全話一括ダウンロード（ローカル保存 ＋ Googleドライブ自動保存）
        */
       async function batchDownloadWork(rawInputUrl) {
         if (isBatchDownloading) {
@@ -1773,9 +2191,21 @@
             firstBookData.offlineDownloaded = true;
             firstBookData.toc = parsedIndex.toc;
             renderBook(firstBookData, 0);
+
+            // Googleドライブ接続中なら、全話パックをDriveへ自動アップロード
+            if (GoogleDriveSync.isConnected()) {
+              statusEl.innerHTML = '<span>Googleドライブへ作品データをアップロード中...</span>';
+              await GoogleDriveSync.uploadWorkBundleToDrive(firstBookData);
+              firstBookData.syncedOnDrive = true;
+              saveCurrentProgressToLibrary();
+              await GoogleDriveSync.fullSync(true);
+              showToast(`全${downloadedCount}話を端末＆Googleドライブに保存しました！`);
+            } else {
+              showToast(`全${downloadedCount}話を端末内にオフライン保存しました！`);
+            }
+
             closeAllModals();
             hideMenu();
-            showToast(`全${downloadedCount}話をオフライン保存しました！`);
           }
         } catch (err) {
           isBatchDownloading = false;
@@ -1786,13 +2216,13 @@
           fetchBtn.disabled = false;
           dlBtn.innerHTML = `
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>全話一括DL保存</span>
+            <span>全話一括DL＆Drive保存</span>
           `;
         }
       }
 
       // ==========================================
-      // 8. ブラウザ直接連携（ブックマークレット＆共有インテント受信）
+      // 9. ブラウザ直接連携（ブックマークレット＆共有受信）
       // ==========================================
       function generateBookmarkletCode(appUrl) {
         const cleanTarget = (appUrl || baseAppUrl).split('#')[0].split('?')[0];
@@ -1843,7 +2273,7 @@
 
             if (bodyHtml && bodyHtml.length > 30) {
               var payload = JSON.stringify({
-                v: 4,
+                v: 5,
                 url: u,
                 workIndexUrl: workIndexUrl || u,
                 title: title,
@@ -1938,7 +2368,7 @@
       }
 
       // ==========================================
-      // 9. 作品目次スライドドロワー制御
+      // 10. 作品目次スライドドロワー制御
       // ==========================================
       function openTocDrawer() {
         renderTocDrawerList();
@@ -2037,7 +2467,7 @@
       }
 
       // ==========================================
-      // 10. LocalStorage 永続化（設定・本棚）
+      // 11. LocalStorage 永続化（設定・本棚・手動バックアップ）
       // ==========================================
       function loadSettings() {
         try {
@@ -2076,7 +2506,7 @@
           } else {
             lib.unshift(record);
           }
-          localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(lib.slice(0, 25)));
+          localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(lib.slice(0, 30)));
           localStorage.setItem(STORAGE_KEYS.CURRENT_ID, currentBook.id);
         } catch (e) {
           try {
@@ -2105,9 +2535,10 @@
           return `
             <div class="p-3 rounded-xl border flex items-center justify-between gap-3 ${isCurrent ? 'ring-1' : ''}" style="border-color: var(--border-color); ${isCurrent ? 'border-color: var(--accent-color);' : ''}">
               <div class="min-w-0 flex-1 cursor-pointer btn-resume-book" data-id="${item.id}">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold truncate">${escapeHtml(item.title || '無題')}</span>
-                  ${item.offlineDownloaded ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 font-bold shrink-0">オフライン済</span>' : ''}
+                  ${item.offlineDownloaded ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 font-bold shrink-0">端末保存済</span>' : ''}
+                  ${item.syncedOnDrive ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-blue-600/15 text-blue-700 dark:text-blue-400 font-bold shrink-0">Drive済</span>' : ''}
                 </div>
                 <div class="opacity-75 truncate mt-0.5">${escapeHtml(item.episodeTitle || '')}</div>
                 <div class="text-[10px] opacity-60 mt-1">
@@ -2117,7 +2548,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg border text-[11px] font-medium hover:opacity-80" style="border-color: var(--border-color);" title="元ページを開く">Web</a>` : ''}
+                ${(!item.offlineDownloaded && item.syncedOnDrive) ? `<button class="btn-pull-drive-book px-2.5 py-1.5 rounded-lg border text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:opacity-80" style="border-color: var(--border-color);" data-id="${item.id}" title="Googleドライブから全話取得">☁ DL</button>` : ''}
                 <button class="btn-resume-book px-3 py-1.5 rounded-lg text-white font-semibold" style="background-color: var(--accent-color);" data-id="${item.id}">開く</button>
                 <button class="btn-delete-book p-1.5 rounded-lg opacity-60 hover:opacity-100" data-id="${item.id}" title="削除">🗑</button>
               </div>
@@ -2125,16 +2556,45 @@
           `;
         }).join('');
 
+        // Driveから全話取得ボタン
+        listEl.querySelectorAll('.btn-pull-drive-book').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-id');
+            const bundle = await GoogleDriveSync.downloadWorkBundleFromDrive(id);
+            if (bundle) {
+              renderLibraryList();
+            }
+          });
+        });
+
+        // 作品を開くボタン（未DLならDrive復元またはWeb取得を自動試行）
         listEl.querySelectorAll('.btn-resume-book').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const id = btn.getAttribute('data-id');
             const target = getLibrary().find(b => b.id === id);
-            if (target) {
-              renderBook(target, target.savedPage || 0);
-              closeAllModals();
-              hideMenu();
-              showToast('続きから再開しました');
+            if (!target) return;
+
+            if (!target.offlineDownloaded && target.syncedOnDrive && GoogleDriveSync.isConnected()) {
+              await GoogleDriveSync.downloadWorkBundleFromDrive(id);
             }
+
+            if (target.sourceUrl) {
+              const cachedEp = await OfflineStore.getEpisode(target.sourceUrl);
+              if (cachedEp) {
+                cachedEp.toc = target.toc || cachedEp.toc;
+                renderBook(cachedEp, target.savedPage || 0);
+                closeAllModals();
+                hideMenu();
+                showToast('続きから再開しました');
+                return;
+              }
+            }
+
+            renderBook(target, target.savedPage || 0);
+            closeAllModals();
+            hideMenu();
+            showToast('続きから再開しました');
           });
         });
 
@@ -2150,8 +2610,33 @@
         });
       }
 
+      async function exportFullBackupJson() {
+        try {
+          const allEpisodes = await OfflineStore.getAllEpisodes();
+          const backupObj = {
+            app: 'Fold6NovelReader',
+            version: 5,
+            exportedAt: Date.now(),
+            library: getLibrary(),
+            episodes: allEpisodes
+          };
+          const blob = new Blob([JSON.stringify(backupObj)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `novel_reader_backup_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast('バックアップJSONファイルを書き出しました');
+        } catch (e) {
+          showToast('バックアップ書き出しに失敗しました');
+        }
+      }
+
       // ==========================================
-      // 11. UIイベント制御＆自己HTMLエクスポート
+      // 12. UIイベント制御＆自己HTMLエクスポート
       // ==========================================
       function toggleMenu() {
         menuVisible = !menuVisible;
@@ -2266,6 +2751,16 @@
         }
       }
 
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {
+            showToast('このブラウザでは全画面APIが制限されています');
+          });
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
       function bindEvents() {
         document.getElementById('tap-next').addEventListener('click', () => {
           if (menuVisible) hideMenu();
@@ -2321,9 +2816,7 @@
           }, 120);
         });
 
-        // PWAインストールボタン（上部バー・設定モーダル両方）
-        document.getElementById('btn-top-install-pwa').addEventListener('click', triggerPwaInstall);
-        document.getElementById('btn-settings-install-pwa').addEventListener('click', triggerPwaInstall);
+        document.getElementById('btn-toggle-fullscreen').addEventListener('click', toggleFullscreen);
 
         document.getElementById('btn-toggle-layout').addEventListener('click', () => {
           const order = ['auto', 'spread', 'single'];
@@ -2371,7 +2864,65 @@
 
         document.getElementById('btn-save-bookmark').addEventListener('click', () => {
           saveCurrentProgressToLibrary();
+          GoogleDriveSync.scheduleAutoSync();
           showToast(`しおりを保存しました（${currentPage + 1} / ${totalPages} 頁）`);
+        });
+
+        // Googleドライブ同期モーダル関連
+        document.getElementById('btn-open-gdrive').addEventListener('click', () => {
+          document.getElementById('input-gdrive-client-id').value = GoogleDriveSync.getClientId();
+          document.getElementById('chk-gdrive-autosync').checked = GoogleDriveSync.isAutoSyncEnabled();
+          openModal('modal-gdrive');
+        });
+        document.getElementById('btn-save-client-id').addEventListener('click', () => {
+          const val = document.getElementById('input-gdrive-client-id').value.trim();
+          GoogleDriveSync.setClientId(val);
+          showToast('GoogleクライアントIDを保存しました');
+        });
+        document.getElementById('btn-gdrive-signin').addEventListener('click', () => {
+          const val = document.getElementById('input-gdrive-client-id').value.trim();
+          if (val) GoogleDriveSync.setClientId(val);
+          GoogleDriveSync.signInAndSync();
+        });
+        document.getElementById('btn-gdrive-sync-now').addEventListener('click', () => {
+          GoogleDriveSync.fullSync(false);
+        });
+        document.getElementById('chk-gdrive-autosync').addEventListener('change', (e) => {
+          GoogleDriveSync.setAutoSyncEnabled(e.target.checked);
+        });
+        document.getElementById('btn-lib-sync-now').addEventListener('click', () => {
+          if (!GoogleDriveSync.isConnected()) {
+            openModal('modal-gdrive');
+          } else {
+            GoogleDriveSync.fullSync(false);
+          }
+        });
+
+        // 手動JSONバックアップ書き出し・復元
+        document.getElementById('btn-export-backup-json').addEventListener('click', exportFullBackupJson);
+        document.getElementById('input-import-backup-json').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (Array.isArray(data.episodes)) {
+                for (const ep of data.episodes) {
+                  await OfflineStore.saveEpisode(ep);
+                }
+              }
+              if (Array.isArray(data.library)) {
+                localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(data.library));
+              }
+              renderLibraryList();
+              closeAllModals();
+              showToast('バックアップから本棚と小説データを復元しました！');
+            } catch (err) {
+              showToast('バックアップファイルの読み込みに失敗しました');
+            }
+          };
+          reader.readAsText(file);
         });
 
         document.getElementById('btn-open-bridge').addEventListener('click', () => {
@@ -2559,7 +3110,7 @@
       }
 
       // ==========================================
-      // 12. 初期化起動
+      // 13. 初期化起動
       // ==========================================
       window.addEventListener('DOMContentLoaded', async () => {
         loadSettings();
