@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="縦書きリーダー">
-  <title>Galaxy Z Fold6 縦書きWeb小説リーダー v5.0</title>
+  <title>Galaxy Z Fold6 縦書きWeb小説リーダー v5.1</title>
 
   <!-- GitHub Pages PWAインストール用マニフェスト & 実体アイコン指定 -->
   <link rel="manifest" href="./manifest.json">
@@ -20,7 +20,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
 
   <style>
     /* ==========================================
@@ -34,7 +34,7 @@
       --border-color: #dfd8c8;
       --accent-color: #8c583a;
       --gutter-shadow: rgba(41, 37, 33, 0.09);
-      --font-family: 'Noto Serif JP', serif;
+      --font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
       --font-size: 18px;
       --line-height: 1.9;
       --page-padding-v: 36px;
@@ -424,13 +424,13 @@
           </button>
 
           <!-- ブラウザ直接連携ボタン -->
-          <button id="btn-open-bridge" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80 hidden sm:flex" style="border-color: var(--border-color);" title="ブラウザから直接取り込む連携設定">
+          <button id="btn-open-bridge" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80" style="border-color: var(--border-color);" title="403回避・ブラウザ直接取込ブックマークレット">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
             <span>連携</span>
           </button>
 
           <!-- 見開き / 単頁 切替 -->
-          <button id="btn-toggle-layout" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80" style="border-color: var(--border-color);">
+          <button id="btn-toggle-layout" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition hover:opacity-80 hidden sm:flex" style="border-color: var(--border-color);">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6v13m0-13C10.5 5 8.5 4.5 6 4.5S2.5 5 2 5.5v13c.5-.5 2-1 4-1s4.5.5 6 1.5m0-13c1.5-1 3.5-1.5 6-1.5s3.5.5 4 1v13c-.5-.5-2-1-4-1s-4.5.5-6 1.5"/></svg>
             <span id="label-layout-mode">自動</span>
           </button>
@@ -528,32 +528,71 @@
     </div>
   </aside>
 
-  <!-- モーダル1：作品読み込み・一括DL・ブラウザ直接連携 (v5.0) -->
+  <!-- モーダル1：作品読み込み・403回避一括DLブックマークレット (v5.1) -->
   <div id="modal-loader" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]" style="background-color: var(--paper-color); border-color: var(--border-color);">
       <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
         <div class="flex items-center gap-2">
           <h3 class="font-bold text-base">小説読込・ブラウザ連携</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: var(--accent-color);">v5.0 Drive対応</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: var(--accent-color);">v5.1 一括取込対応</span>
         </div>
         <button class="btn-close-modal p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
       </div>
 
       <!-- 4タブ切り替え -->
       <div class="flex border-b text-[11px] sm:text-xs font-semibold overflow-x-auto" style="border-color: var(--border-color);">
-        <button data-tab="tab-url" class="loader-tab flex-1 py-2.5 px-2 border-b-2 whitespace-nowrap transition" style="border-color: var(--accent-color); color: var(--accent-color);">サイト・URL読込</button>
-        <button data-tab="tab-bridge" class="loader-tab flex-1 py-2.5 px-2 border-b-2 border-transparent opacity-65 whitespace-nowrap transition">ブラウザ直接連携</button>
+        <button data-tab="tab-bridge" class="loader-tab flex-1 py-2.5 px-2 border-b-2 whitespace-nowrap transition" style="border-color: var(--accent-color); color: var(--accent-color);">全話一括取込(403回避)</button>
+        <button data-tab="tab-url" class="loader-tab flex-1 py-2.5 px-2 border-b-2 border-transparent opacity-65 whitespace-nowrap transition">サイト・URL読込</button>
         <button data-tab="tab-paste" class="loader-tab flex-1 py-2.5 px-2 border-b-2 border-transparent opacity-65 whitespace-nowrap transition">テキスト貼付</button>
         <button data-tab="tab-file" class="loader-tab flex-1 py-2.5 px-2 border-b-2 border-transparent opacity-65 whitespace-nowrap transition">保存・ファイル</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm">
-        <!-- タブ1: Web小説クイックランチャー & URL取得 & 一括ダウンロード -->
-        <div id="tab-url" class="loader-pane space-y-4">
+        <!-- タブ1（メイン推奨）: 403回避 同ドメイン全話連続一括取込ブックマークレット -->
+        <div id="tab-bridge" class="loader-pane space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl border space-y-2.5" style="border-color: var(--accent-color); background-color: rgba(140, 88, 58, 0.08);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm" style="color: var(--accent-color);">★ 全話連続一括取込ブックマークレット</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-600 text-white font-bold shrink-0">HTTP 403 完全回避</span>
+            </div>
+            <p class="opacity-90 leading-relaxed">
+              小説家になろう（一般・R18）・カクヨムの<strong>目次ページ</strong>をChromeで開いた状態でこのブックマークを実行すると、ブラウザ自身の通信で<strong>全話を連続取得（進捗バー表示・途中中断可）し、このアプリ＆Googleドライブへ一括送信</strong>します。
+            </p>
+
+            <div class="space-y-1">
+              <label class="block text-[11px] font-semibold opacity-75">送信先リーダーURL</label>
+              <input id="input-bridge-app-url" type="url" class="w-full px-2.5 py-1.5 rounded-lg border text-[11px] bg-transparent" style="border-color: var(--border-color);">
+            </div>
+
+            <button id="btn-copy-batch-bookmarklet" class="w-full py-3 rounded-xl font-bold text-white shadow-md transition hover:opacity-90 flex items-center justify-center gap-1.5 text-xs sm:text-sm" style="background-color: var(--accent-color);">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <span>全話一括取込ブックマークレットをコピー</span>
+            </button>
+
+            <ol class="list-decimal list-inside space-y-1 text-[11px] opacity-85 pt-1 leading-relaxed">
+              <li>上のボタンでコードをコピーします。</li>
+              <li>Chromeで適当なページをブックマークし、「編集」から名前を<strong>「全話一括縦読み」</strong>、URL欄にコピーしたコードを貼り付けて保存します。</li>
+              <li>なろう・カクヨムの<strong>作品目次ページ</strong>（例: <code>ncode.syosetu.com/n7333lb/</code>）を開き、アドレスバーに「全話」と入力してそのブックマークをタップすると全話取得が始まります。</li>
+            </ol>
+          </div>
+
+          <!-- サブ機能: 1話だけすぐ送る軽量ブックマークレット -->
+          <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border-color);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">1話だけすぐ送る（軽量版）</span>
+              <span class="text-[10px] opacity-65">今開いている1ページのみ即転送</span>
+            </div>
+            <button id="btn-copy-bookmarklet" class="w-full py-2 rounded-xl border font-bold hover:opacity-80 transition flex items-center justify-center gap-1.5" style="border-color: var(--border-color);">
+              <span>1話単体送信ブックマークレットをコピー</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- タブ2: Web小説クイックランチャー & URL直接取得 -->
+        <div id="tab-url" class="loader-pane hidden space-y-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold">小説サイトへ飛ぶ（別タブで開きます）</span>
-              <span class="text-[10px] opacity-65">目次URL・各話URL両対応</span>
+              <span class="text-xs font-bold">小説サイトを開く（目次を開いてブックマークレット実行）</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -585,15 +624,14 @@
             </div>
           </div>
 
-          <!-- URL入力＆取得・全話一括ダウンロード -->
+          <!-- URL直接入力（プロキシ経由フォールバック） -->
           <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-color);">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-bold">作品URL（目次 / 各話）</label>
-              <button id="btn-paste-clipboard-url" type="button" class="text-[11px] px-2 py-0.5 rounded border font-medium hover:opacity-80" style="border-color: var(--border-color);">クリップボード貼付</button>
+              <label class="text-xs font-bold">URL直接読込（※なろうは403制限のため左タブ推奨）</label>
+              <button id="btn-paste-clipboard-url" type="button" class="text-[11px] px-2 py-0.5 rounded border font-medium hover:opacity-80" style="border-color: var(--border-color);">貼付</button>
             </div>
-            <input id="input-novel-url" type="url" placeholder="https://ncode.syosetu.com/n6195nc/ または各話URL" class="w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm bg-transparent focus:outline-none" style="border-color: var(--border-color);">
+            <input id="input-novel-url" type="url" placeholder="https://kakuyomu.jp/works/..." class="w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm bg-transparent focus:outline-none" style="border-color: var(--border-color);">
 
-            <!-- ステータス＆一括DL進捗表示 -->
             <div id="url-fetch-status" class="text-xs hidden p-3 rounded-xl border space-y-2 leading-relaxed" style="border-color: var(--border-color); background-color: rgba(0,0,0,0.04);"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -605,27 +643,6 @@
                 <span>全話一括DL＆Drive保存</span>
               </button>
             </div>
-          </div>
-        </div>
-
-        <!-- タブ2: ブラウザから直接アプリへ取り込む連携ガイド＆ブックマークレット -->
-        <div id="tab-bridge" class="loader-pane hidden space-y-4 text-xs">
-          <div class="p-3.5 rounded-xl border space-y-2.5" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm" style="color: var(--accent-color);">ブラウザ直接送信ブックマークレット</span>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 font-semibold">R18・年齢確認も突破</span>
-            </div>
-            <p class="opacity-85 leading-relaxed">
-              ChromeやSamsungブラウザで<strong>小説ページを開いた状態</strong>から、ブックマークを1タップするだけで<strong>今見ている本文とURLを直接このアプリへ送信・保存</strong>します。
-            </p>
-            <div class="space-y-1.5">
-              <label class="block text-[11px] font-semibold opacity-75">このアプリの設置URL（自動検出・GitHub Pages等で有効）</label>
-              <input id="input-bridge-app-url" type="url" class="w-full px-2.5 py-1.5 rounded-lg border text-[11px] bg-transparent" style="border-color: var(--border-color);">
-            </div>
-            <button id="btn-copy-bookmarklet" class="w-full py-2.5 rounded-xl font-bold text-white shadow-sm transition hover:opacity-90 flex items-center justify-center gap-1.5" style="background-color: var(--accent-color);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-              <span>ブックマークレットをコピーする</span>
-            </button>
           </div>
         </div>
 
@@ -689,7 +706,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 text-xs">
-        <!-- 全画面（フルスクリーン）切替 -->
         <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.06);">
           <div>
             <div class="font-bold">全画面表示（フルスクリーン）</div>
@@ -723,7 +739,7 @@
         <div>
           <label class="block font-bold mb-2">書体（フォント）</label>
           <div class="grid grid-cols-2 gap-2">
-            <button data-set-font="mincho" class="setting-font-btn py-2.5 rounded-xl border font-semibold" style="font-family: 'Noto Serif JP', serif;">明朝体（小説向け）</button>
+            <button data-set-font="mincho" class="setting-font-btn py-2.5 rounded-xl border font-semibold" style="font-family: 'Shippori Mincho', 'Noto Serif JP', serif;">明朝体（小説向け）</button>
             <button data-set-font="gothic" class="setting-font-btn py-2.5 rounded-xl border font-semibold" style="font-family: 'Noto Sans JP', sans-serif;">ゴシック体（くっきり）</button>
           </div>
         </div>
@@ -783,10 +799,9 @@
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
         <p class="opacity-85 leading-relaxed">
-          Googleドライブ内に専用フォルダ（<code>NovelReader_Sync</code>）を自動作成し、ダウンロードした小説データとしおり（読書位置）を <strong>Galaxy Z Fold6 と Lenovo Tab の間で自動共有</strong>します。
+          Googleドライブ内に専用フォルダ（<code>NovelReader_Sync</code>）を自動作成し、一括取り込みした小説データとしおり（読書位置）を <strong>Galaxy Z Fold6 と Lenovo Tab の間で自動共有</strong>します。
         </p>
 
-        <!-- ステップ1: Google Cloud OAuth クライアントID設定 -->
         <div class="p-3.5 rounded-xl border space-y-2.5" style="border-color: var(--border-color); background-color: rgba(140, 88, 58, 0.05);">
           <label class="block font-bold">1. Google Cloud OAuth クライアントID</label>
           <input id="input-gdrive-client-id" type="text" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border text-xs bg-transparent focus:outline-none" style="border-color: var(--border-color);">
@@ -794,11 +809,10 @@
             <button id="btn-save-client-id" class="px-3.5 py-2 rounded-xl border font-bold hover:opacity-80 transition" style="border-color: var(--accent-color); color: var(--accent-color);">
               IDを保存
             </button>
-            <span class="text-[11px] opacity-70">※2台目の端末にも同じIDを貼り付けてください</span>
+            <span class="text-[11px] opacity-70">※両方の端末に同じIDを保存してください</span>
           </div>
         </div>
 
-        <!-- ステップ2: Googleログイン ＆ 同期コントロール -->
         <div class="p-3.5 rounded-xl border space-y-3" style="border-color: var(--border-color);">
           <div class="flex items-center justify-between">
             <span class="font-bold">2. Googleドライブ接続・同期操作</span>
@@ -818,16 +832,12 @@
 
           <label class="flex items-center gap-2 pt-1 cursor-pointer">
             <input id="chk-gdrive-autosync" type="checkbox" checked class="rounded">
-            <span>しおり更新・ダウンロード時に自動でDriveへ保存する</span>
+            <span>しおり更新・一括取込時に自動でDriveへ保存する</span>
           </label>
         </div>
 
-        <!-- 代替手段: 手動JSONエクスポート / インポート -->
         <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
-          <div class="font-bold">バックアップファイル書き出し・復元（API設定不要）</div>
-          <p class="text-[11px] opacity-75">
-            本棚としおりデータを1つのJSONファイルとして保存し、Googleドライブアプリ経由で別端末へ移すこともできます。
-          </p>
+          <div class="font-bold">バックアップファイル書き出し・復元（手動移行用）</div>
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-export-backup-json" class="py-2 px-3 rounded-xl border font-semibold hover:opacity-80 transition" style="border-color: var(--border-color);">
               📤 バックアップ出力
@@ -847,10 +857,10 @@
 
   <script>
     /**
-     * Galaxy Z Fold6 & Lenovo Tab 最適化 縦書きWeb小説リーダー v5.0
-     * - Google Drive API v3 (drive.file スコープ) による直接クラウド保存・複数端末自動同期
-     * - IndexedDB によるローカル高速キャッシュ ＋ Googleドライブからのオンデマンド復元
-     * - 外部 ./manifest.json + ./icon-512.png + ./sw.js によるPWAインストール対応
+     * Galaxy Z Fold6 & Lenovo Tab 最適化 縦書きWeb小説リーダー v5.1
+     * - 同ドメイン全話連続一括取込ブックマークレット & postMessage ハンドシェイク受信エンジン
+     * - Google Drive API v3 (drive.file スコープ) による複数端末クラウド同期 (NovelReader_Sync)
+     * - IndexedDB による高速オフライン保存 & PWA対応
      */
     (function () {
       const baseAppUrl = window.location.href.split('#')[0].split('?')[0];
@@ -1018,9 +1028,6 @@
           }
         },
 
-        /**
-         * Google Identity Services (OAuth2 Token Client) 初期化＆ログイン実行
-         */
         signInAndSync() {
           const clientId = this.getClientId();
           if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
@@ -1070,9 +1077,6 @@
           return res;
         },
 
-        /**
-         * Googleドライブ内の専用フォルダ「NovelReader_Sync」を検索または新規作成
-         */
         async ensureSyncFolder() {
           if (this.folderId) return this.folderId;
           const q = encodeURIComponent("name = 'NovelReader_Sync' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
@@ -1083,7 +1087,6 @@
             return this.folderId;
           }
 
-          // フォルダ新規作成
           const createRes = await this.driveFetch('https://www.googleapis.com/drive/v3/files', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1145,9 +1148,6 @@
           return await res.json();
         },
 
-        /**
-         * 1作品分の全エピソード本文をGoogleドライブへアップロード保存
-         */
         async uploadWorkBundleToDrive(workMeta) {
           if (!this.isConnected() || !workMeta || !workMeta.id) return;
           try {
@@ -1171,9 +1171,6 @@
           }
         },
 
-        /**
-         * Googleドライブから1作品分の全エピソード本文をダウンロードしてIndexedDBへ復元
-         */
         async downloadWorkBundleFromDrive(workId) {
           if (!this.isConnected()) {
             showToast('先にGoogleドライブへログインしてください');
@@ -1196,7 +1193,6 @@
                 await OfflineStore.saveEpisode(ep);
               }
             }
-            // 本棚メタデータ更新
             const lib = getLibrary();
             const idx = lib.findIndex(b => b.id === workId);
             if (idx >= 0) {
@@ -1213,9 +1209,6 @@
           }
         },
 
-        /**
-         * 本棚・しおりの双方向同期（最新タイムスタンプ優先マージ）
-         */
         async fullSync(silent = false) {
           if (!this.isConnected() || this.isSyncing) return;
           this.isSyncing = true;
@@ -1233,23 +1226,19 @@
             const localLib = getLibrary();
             const mergedMap = new Map();
 
-            // 1. ローカルの本棚を登録
             for (const item of localLib) {
               mergedMap.set(item.id, { ...item });
             }
 
-            // 2. リモート（Googleドライブ）の本棚をマージ（updatedAtが新しい方を優先）
             for (const rItem of remoteLib) {
               const lItem = mergedMap.get(rItem.id);
               if (!lItem) {
-                // 別端末で追加された作品：ローカル未DL状態として本棚へ追加
                 mergedMap.set(rItem.id, {
                   ...rItem,
                   offlineDownloaded: false,
                   syncedOnDrive: true
                 });
               } else {
-                // 両端末にある場合、新しい方のしおり・話数を採用し、ローカルDL状態は維持
                 const keepLocalOffline = Boolean(lItem.offlineDownloaded);
                 if ((rItem.updatedAt || 0) > (lItem.updatedAt || 0)) {
                   mergedMap.set(rItem.id, {
@@ -1272,8 +1261,6 @@
 
             localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(mergedList));
 
-            // 3. マージ結果をGoogleドライブの library_index.json へ保存
-            // （htmlBodyなどの肥大化フィールドを除外した軽量メタデータを保存）
             const cloudMetadataList = mergedList.map(item => {
               const copy = { ...item, syncedOnDrive: true };
               delete copy.htmlBody;
@@ -1291,7 +1278,6 @@
               indexFile ? indexFile.id : null
             );
 
-            // 現在開いている作品のしおりがリモート側で更新されていた場合は反映
             if (currentBook) {
               const updatedCurrent = mergedList.find(b => b.id === currentBook.id);
               if (updatedCurrent && updatedCurrent.sourceUrl === currentBook.sourceUrl) {
@@ -1333,28 +1319,28 @@
       // 3. サンプル小説データ
       // ==========================================
       const SAMPLE_NOVEL = {
-        id: 'sample-fold6-story-v50',
+        id: 'sample-fold6-story-v51',
         title: '折り畳み式書架の夜想曲',
-        episodeTitle: '第一話　二つの端末を繋ぐ雲の書庫',
+        episodeTitle: '第一話　ブラウザから直接届く物語',
         sourceUrl: '',
         workIndexUrl: '',
         prevUrl: '',
         nextUrl: '',
         toc: [
-          { type: 'chapter', title: '第一章　折り畳み端末とタブレットの記憶' },
-          { type: 'episode', title: '第一話　二つの端末を繋ぐ雲の書庫', url: '#sample-ep1', number: 1 }
+          { type: 'chapter', title: '第一章　403の壁を越える栞' },
+          { type: 'episode', title: '第一話　ブラウザから直接届く物語', url: '#sample-ep1', number: 1 }
         ],
-        rawText: `　雨音が窓硝子を叩く夜、少年は机の上に置かれた｜薄型の端末《デバイス》をそっと開いた。
-　外出先では折り畳みスマートフォンの軽快な画面で頁を送り、自宅のソファでは大画面タブレットへと持ち替えて物語の続きを開く。
+        rawText: `　雨音が窓硝子を叩く夜、少年はタブレットと折り畳み端末を机の上に並べた。
 
-「……さっきまで読んでいた頁が、そのまま開いている」
+「……プロキシ経由だと弾かれていた作品も、ブラウザ自身から直接送れば一瞬だ」
 
-　上部メニューの｜「同期」《Googleドライブ》ボタンから自分のドライブへ接続しておけば、一括ダウンロードした作品も、途中で挟んだ銀の栞も、すべて雲の上の専用書庫（NovelReader_Sync）へと自動的に保存される。
+　画面中央をタップして上部メニューの｜「連携」《ブラウザ直接取込》を開くと、そこには二つのブックマークレットが用意されている。
+　作品の目次ページを開いた状態で｜「全話一括縦読み」《一括取込ブックマークレット》を起動すれば、画面右上に小さな進捗バーが現れ、第1話から最終話までを順番に読み込んでそのままこの書架へと送り込んでくれる。
 
-　片方の端末で全話をまとめてダウンロードしておけば、もう片方の端末の本棚にも自動で作品が現れ、ワンタップで本文を取り出してオフラインで読み進められるのだ。
+　取り込まれた物語は、上部メニューの｜「同期」《Googleドライブ》を通じて雲の上の専用書庫（NovelReader_Sync）へ保存され、もう片方の端末でもすぐに続きから開くことができる。
 
 　画面の左端をタップすれば次の頁へ、右端をタップすれば前の頁へ。
-　中央をタップしてメニューを開き、上部の「同期」からGoogleドライブ連携を設定してみよう。`
+　まずは上部メニューの「連携」から、全話一括取込ブックマークレットをコピーしてみよう。`
       };
 
       // ==========================================
@@ -1372,7 +1358,7 @@
         fontSize: 18,
         lineHeight: 1.9,
         margin: 32,
-        layoutMode: 'auto' // auto | spread | single
+        layoutMode: 'auto'
       };
 
       let currentBook = null;
@@ -1497,7 +1483,7 @@
         document.body.setAttribute('data-theme', settings.theme);
         const root = document.documentElement.style;
         root.setProperty('--font-family', settings.font === 'mincho'
-          ? "'Noto Serif JP', serif"
+          ? "'Shippori Mincho', 'Noto Serif JP', serif"
           : "'Noto Sans JP', sans-serif");
         root.setProperty('--font-size', `${settings.fontSize}px`);
         root.setProperty('--line-height', `${settings.lineHeight}`);
@@ -1856,31 +1842,6 @@
               }
             }
           });
-
-          if (toc.filter(t => t.type === 'episode').length === 0) {
-            const nextDataScript = doc.querySelector('script#__NEXT_DATA__');
-            if (nextDataScript) {
-              try {
-                const json = JSON.parse(nextDataScript.textContent);
-                const apollo = json?.props?.pageProps?.__APOLLO_STATE__ || {};
-                const workIdMatch = urlObj.pathname.match(/\/works\/(\d+)/);
-                const workId = workIdMatch ? workIdMatch[1] : '';
-                Object.keys(apollo).forEach(key => {
-                  if (key.startsWith('Episode:')) {
-                    const epObj = apollo[key];
-                    if (epObj && epObj.id && epObj.title) {
-                      const epUrl = `https://kakuyomu.jp/works/${workId}/episodes/${epObj.id}`;
-                      if (!seen.has(epUrl)) {
-                        seen.add(epUrl);
-                        epNumber++;
-                        toc.push({ type: 'episode', title: epObj.title, url: epUrl, number: epNumber });
-                      }
-                    }
-                  }
-                });
-              } catch (e) {}
-            }
-          }
         }
 
         const directBodyEl = doc.querySelector('.js-novel-text, #novel_honbun, .p-novel__body, .widget-episodeBody');
@@ -1970,37 +1931,6 @@
         };
       }
 
-      async function fetchAndAttachTocInBackground(workIndexUrl, targetBookId) {
-        if (!workIndexUrl) return;
-        try {
-          const indexHtml = await fetchHtmlWithCorsFallback(workIndexUrl);
-          const parsedIndex = parseWorkIndexHtml(indexHtml, workIndexUrl);
-          if (parsedIndex.episodes.length > 0 && currentBook && currentBook.id === targetBookId) {
-            currentBook.toc = parsedIndex.toc;
-            if (parsedIndex.title && (!currentBook.title || currentBook.title === currentBook.episodeTitle)) {
-              currentBook.title = parsedIndex.title;
-              dom.hudTitle.textContent = parsedIndex.title;
-              dom.barNovelTitle.textContent = parsedIndex.title;
-            }
-            const epIdx = parsedIndex.episodes.findIndex(e => normalizeCompareUrl(e.url) === normalizeCompareUrl(currentBook.sourceUrl));
-            if (epIdx >= 0) {
-              if (epIdx > 0 && !currentBook.prevUrl) currentBook.prevUrl = parsedIndex.episodes[epIdx - 1].url;
-              if (epIdx < parsedIndex.episodes.length - 1 && !currentBook.nextUrl) currentBook.nextUrl = parsedIndex.episodes[epIdx + 1].url;
-              dom.btnPrevEp.disabled = !currentBook.prevUrl;
-              dom.btnNextEp.disabled = !currentBook.nextUrl;
-              updateEdgeNavPills();
-            }
-            updateTocBadge();
-            dom.webSourceStatusText.textContent = `全${parsedIndex.episodes.length}話の目次取得済`;
-            saveCurrentProgressToLibrary();
-            GoogleDriveSync.scheduleAutoSync();
-          }
-        } catch (e) {}
-      }
-
-      /**
-       * メイン読込エントリーポイント（ローカルキャッシュ → Googleドライブ復元 → ネット取得）
-       */
       async function loadNovelFromUrl(rawInputUrl, existingToc = null) {
         const statusEl = document.getElementById('url-fetch-status');
         const btn = document.getElementById('btn-fetch-url');
@@ -2011,6 +1941,7 @@
         try {
           const targetUrl = normalizeUrl(rawInputUrl);
 
+          // 1. ローカル保存済みデータ（一括取込済みを含む）があれば通信なしで即座に表示
           const cachedEp = await OfflineStore.getEpisode(targetUrl);
           if (cachedEp) {
             if (existingToc) cachedEp.toc = existingToc;
@@ -2025,7 +1956,7 @@
           const info = classifyNovelUrl(targetUrl);
 
           if (info.kind === 'index') {
-            statusEl.innerHTML = '<span>作品目次ページを解析中...（全話リストを抽出しています）</span>';
+            statusEl.innerHTML = '<span>作品目次ページを解析中...</span>';
             const indexHtml = await fetchHtmlWithCorsFallback(targetUrl);
             const parsedIndex = parseWorkIndexHtml(indexHtml, targetUrl);
 
@@ -2042,12 +1973,10 @@
             }
 
             if (parsedIndex.episodes.length === 0) {
-              throw new Error('目次からエピソード一覧を抽出できませんでした。R18作品の年齢確認ページの場合は「ブラウザ直接連携」のブックマークレットをお使いください。');
+              throw new Error('目次からエピソード一覧を抽出できませんでした。');
             }
 
             const firstEp = parsedIndex.episodes[0];
-            statusEl.innerHTML = `<span>全${parsedIndex.episodes.length}話の目次を取得しました。第1話「${escapeHtml(firstEp.title)}」を読み込み中...</span>`;
-
             const epHtml = await fetchHtmlWithCorsFallback(firstEp.url);
             const bookData = parseEpisodeHtml(epHtml, firstEp.url, parsedIndex.workIndexUrl);
             bookData.title = parsedIndex.title || bookData.title;
@@ -2085,31 +2014,19 @@
           hideMenu();
           GoogleDriveSync.scheduleAutoSync();
           showToast(`「${bookData.episodeTitle}」を読み込みました`);
-
-          if ((!bookData.toc || bookData.toc.length === 0) && bookData.workIndexUrl) {
-            fetchAndAttachTocInBackground(bookData.workIndexUrl, bookData.id);
-          }
         } catch (err) {
-          const isFetchBlocked = /Failed to fetch|NetworkError|AbortError/i.test(err.message);
-          if (isFetchBlocked) {
-            statusEl.innerHTML = `
-              <div class="font-bold text-red-600 dark:text-red-400">通信エラー: 外部サイトへのアクセスが制限されています</div>
-              <div class="opacity-85 space-y-1">
-                <p>・<strong>「ブラウザ直接連携」</strong>タブのブックマークレットを使うと、開いているブラウザ画面から直接本文を取り込めます。</p>
-              </div>
-            `;
-          } else {
-            statusEl.innerHTML = `<div class="font-bold text-red-600 dark:text-red-400">取得エラー: ${escapeHtml(err.message)}</div>`;
-          }
+          statusEl.innerHTML = `
+            <div class="font-bold text-red-600 dark:text-red-400">取得エラー: ${escapeHtml(err.message)}</div>
+            <div class="opacity-85 mt-1">
+              ※小説家になろう等は外部プロキシからの取得をブロック(403)します。左の<strong>「全話一括取込(403回避)」</strong>タブのブックマークレットをお使いください。
+            </div>
+          `;
           showToast('URLからの取得に失敗しました');
         } finally {
           btn.disabled = false;
         }
       }
 
-      /**
-       * 作品全話一括ダウンロード（ローカル保存 ＋ Googleドライブ自動保存）
-       */
       async function batchDownloadWork(rawInputUrl) {
         if (isBatchDownloading) {
           isBatchDownloading = false;
@@ -2192,7 +2109,6 @@
             firstBookData.toc = parsedIndex.toc;
             renderBook(firstBookData, 0);
 
-            // Googleドライブ接続中なら、全話パックをDriveへ自動アップロード
             if (GoogleDriveSync.isConnected()) {
               statusEl.innerHTML = '<span>Googleドライブへ作品データをアップロード中...</span>';
               await GoogleDriveSync.uploadWorkBundleToDrive(firstBookData);
@@ -2209,7 +2125,10 @@
           }
         } catch (err) {
           isBatchDownloading = false;
-          statusEl.innerHTML = `<div class="font-bold text-red-600 dark:text-red-400">一括DLエラー: ${escapeHtml(err.message)}</div>`;
+          statusEl.innerHTML = `
+            <div class="font-bold text-red-600 dark:text-red-400">一括DLエラー: ${escapeHtml(err.message)}</div>
+            <div class="opacity-85 mt-1">※小説家になろうは403制限がかかるため、左の<strong>「全話一括取込(403回避)」</strong>タブのブックマークレットをご利用ください。</div>
+          `;
           showToast('一括ダウンロードに失敗しました');
         } finally {
           isBatchDownloading = false;
@@ -2222,9 +2141,333 @@
       }
 
       // ==========================================
-      // 9. ブラウザ直接連携（ブックマークレット＆共有受信）
+      // 9. 403回避 同ドメイン全話連続一括取込ブックマークレット生成 & 受信
       // ==========================================
-      function generateBookmarkletCode(appUrl) {
+
+      /**
+       * 【新機能 v5.1】ブラウザ上で動作する同ドメイン全話連続一括スクレイパーブックマークレット
+       * - なろう（一般・R18）・カクヨムの目次ページ（複数ページ目次の自動巡回にも対応）または各話ページで動作
+       * - 同ドメイン fetch(..., { credentials: 'include' }) のため HTTP 403 を完全回避
+       * - 取得完了（またはユーザー途中中断）後、postMessage ハンドシェイクで全話を一括転送
+       */
+      function generateBatchScraperBookmarkletCode(appUrl) {
+        const cleanTarget = (appUrl || baseAppUrl).split('#')[0].split('?')[0];
+
+        const scraperFn = async function (destUrl) {
+          if (window.__FOLD6_BATCH_RUNNING__) {
+            alert('すでに全話一括取込が実行中です。画面右上のパネルをご確認ください。');
+            return;
+          }
+          window.__FOLD6_BATCH_RUNNING__ = true;
+
+          var u = location.href;
+          var h = location.hostname;
+          var isNarou = h.indexOf('syosetu.com') !== -1;
+          var isKakuyomu = h.indexOf('kakuyomu.jp') !== -1;
+
+          if (!isNarou && !isKakuyomu) {
+            window.__FOLD6_BATCH_RUNNING__ = false;
+            alert('このブックマークレットは「小説家になろう」または「カクヨム」の作品目次・本文ページで実行してください。');
+            return;
+          }
+
+          // 画面右上にフローティング進捗パネルを生成
+          var panel = document.createElement('div');
+          panel.id = 'fold6-batch-panel';
+          panel.style.cssText = 'position:fixed;top:14px;right:14px;z-index:2147483647;width:min(90vw,330px);background:#faf7f0;color:#292521;border:2px solid #8c583a;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.28);font-family:sans-serif;font-size:13px;line-height:1.5;';
+          panel.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<strong style="color:#8c583a;font-size:14px;">📚 縦書きリーダー全話取込</strong>' +
+              '<span id="f6-pct" style="font-weight:bold;font-size:12px;">準備中</span>' +
+            '</div>' +
+            '<div id="f6-msg" style="font-size:12px;margin-bottom:8px;word-break:break-all;">目次を解析しています...</div>' +
+            '<div style="width:100%;height:7px;background:#e5dec9;border-radius:99px;overflow:hidden;margin-bottom:10px;">' +
+              '<div id="f6-bar" style="width:0%;height:100%;background:#8c583a;transition:width 0.2s;"></div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button id="f6-stop-send" style="flex:1;padding:7px 10px;border-radius:10px;border:none;background:#8c583a;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">中断してここまで送信</button>' +
+              '<button id="f6-cancel" style="padding:7px 10px;border-radius:10px;border:1px solid #cbbba0;background:transparent;color:#555;font-size:12px;cursor:pointer;">閉じる</button>' +
+            '</div>';
+          document.body.appendChild(panel);
+
+          var msgEl = document.getElementById('f6-msg');
+          var pctEl = document.getElementById('f6-pct');
+          var barEl = document.getElementById('f6-bar');
+          var stopRequested = false;
+          var abortedAll = false;
+
+          document.getElementById('f6-stop-send').onclick = function () {
+            stopRequested = true;
+            msgEl.textContent = '中断処理中...取得済みデータをリーダーへ送信します';
+          };
+          document.getElementById('f6-cancel').onclick = function () {
+            abortedAll = true;
+            stopRequested = true;
+            window.__FOLD6_BATCH_RUNNING__ = false;
+            panel.remove();
+          };
+
+          var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+          var toAbs = function (href, base) {
+            if (!href) return '';
+            try { return new URL(href, base || u).href; } catch (e) { return ''; }
+          };
+
+          var fetchDoc = async function (targetUrl) {
+            var res = await fetch(targetUrl, { credentials: 'include' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var html = await res.text();
+            return new DOMParser().parseFromString(html, 'text/html');
+          };
+
+          try {
+            var workTitle = '';
+            var workIndexUrl = u;
+            var toc = [];
+            var episodeList = [];
+            var seenEpUrls = new Set();
+            var epCounter = 0;
+
+            // 1. 作品目次URLの特定と全話リスト収集（なろう複数ページ目次にも対応）
+            if (isNarou) {
+              var epMatch = location.pathname.match(/^(\/n[a-z0-9]+)\/\d+\/?$/i);
+              if (epMatch) {
+                workIndexUrl = location.origin + epMatch[1] + '/';
+              } else {
+                workIndexUrl = location.origin + location.pathname.replace(/\/?$/, '/');
+              }
+
+              var nextIndexPageUrl = workIndexUrl;
+              var visitedIndexPages = new Set();
+
+              while (nextIndexPageUrl && !visitedIndexPages.has(nextIndexPageUrl) && !stopRequested) {
+                visitedIndexPages.add(nextIndexPageUrl);
+                msgEl.textContent = '目次ページ解析中 (' + visitedIndexPages.size + 'ページ目)...';
+                var idxDoc = (nextIndexPageUrl === u) ? document : await fetchDoc(nextIndexPageUrl);
+
+                if (!workTitle) {
+                  var tNode = idxDoc.querySelector('.p-novel__title, .novel_title, h1');
+                  workTitle = tNode ? tNode.textContent.trim() : document.title;
+                }
+
+                // 短編（目次リストがなく本文が直接ある作品）判定
+                var shortBody = idxDoc.querySelector('.js-novel-text, #novel_honbun, .p-novel__body');
+                var hasSublist = idxDoc.querySelector('.p-eplist__sublist, .novel_sublist2');
+                if (shortBody && !hasSublist && visitedIndexPages.size === 1) {
+                  epCounter = 1;
+                  var shortEp = {
+                    title: workTitle,
+                    url: workIndexUrl,
+                    number: 1,
+                    preloadedDoc: idxDoc
+                  };
+                  toc.push({ type: 'episode', title: workTitle, url: workIndexUrl, number: 1 });
+                  episodeList.push(shortEp);
+                  break;
+                }
+
+                var listRoot = idxDoc.querySelector('.p-eplist, .index_box') || idxDoc.body;
+                var nodes = listRoot.querySelectorAll('.p-eplist__chapter-title, .chapter_title, .p-eplist__sublist, .novel_sublist2');
+                nodes.forEach(function (node) {
+                  if (node.classList.contains('p-eplist__chapter-title') || node.classList.contains('chapter_title')) {
+                    var ch = node.textContent.trim();
+                    if (ch) toc.push({ type: 'chapter', title: ch });
+                  } else {
+                    var a = node.querySelector('a');
+                    if (a) {
+                      var epUrl = toAbs(a.getAttribute('href'), nextIndexPageUrl);
+                      var epTitle = a.textContent.trim();
+                      if (epUrl && epTitle && !seenEpUrls.has(epUrl)) {
+                        seenEpUrls.add(epUrl);
+                        epCounter++;
+                        toc.push({ type: 'episode', title: epTitle, url: epUrl, number: epCounter });
+                        episodeList.push({ title: epTitle, url: epUrl, number: epCounter });
+                      }
+                    }
+                  }
+                });
+
+                // なろう目次ページネーション（次へリンク）確認
+                var nextPager = idxDoc.querySelector('.c-pager__item--next a, a.novelview_pager-next');
+                nextIndexPageUrl = nextPager ? toAbs(nextPager.getAttribute('href'), nextIndexPageUrl) : '';
+                if (nextIndexPageUrl) await sleep(300);
+              }
+            } else if (isKakuyomu) {
+              var kMatch = location.pathname.match(/^(\/works\/\d+)/);
+              workIndexUrl = kMatch ? (location.origin + kMatch[1]) : u;
+              msgEl.textContent = 'カクヨム目次を解析中...';
+              var kDoc = (workIndexUrl === u) ? document : await fetchDoc(workIndexUrl);
+
+              var kwNode = kDoc.querySelector('#workTitle a, h1');
+              workTitle = kwNode ? kwNode.textContent.trim() : document.title;
+
+              var kContainer = kDoc.querySelector('.widget-toc-items, [class*="TableOfContents"]') || kDoc.body;
+              var kItems = kContainer.querySelectorAll('.widget-toc-chapter, .widget-toc-episode, a[href*="/episodes/"]');
+              kItems.forEach(function (el) {
+                if (el.classList.contains('widget-toc-chapter')) {
+                  var ch = el.textContent.trim();
+                  if (ch) toc.push({ type: 'chapter', title: ch });
+                } else {
+                  var a = el.tagName.toLowerCase() === 'a' ? el : el.querySelector('a[href*="/episodes/"]');
+                  if (a) {
+                    var epUrl = toAbs(a.getAttribute('href'), workIndexUrl);
+                    if (epUrl && !seenEpUrls.has(epUrl)) {
+                      seenEpUrls.add(epUrl);
+                      var sp = a.querySelector('.widget-toc-episode-titleLabel') || a;
+                      var epTitle = sp.textContent.trim();
+                      if (epTitle) {
+                        epCounter++;
+                        toc.push({ type: 'episode', title: epTitle, url: epUrl, number: epCounter });
+                        episodeList.push({ title: epTitle, url: epUrl, number: epCounter });
+                      }
+                    }
+                  }
+                }
+              });
+
+              // Next.js JSONフォールバック
+              if (episodeList.length === 0) {
+                var nextScript = kDoc.querySelector('script#__NEXT_DATA__');
+                if (nextScript) {
+                  try {
+                    var json = JSON.parse(nextScript.textContent);
+                    var apollo = (json && json.props && json.props.pageProps && json.props.pageProps.__APOLLO_STATE__) || {};
+                    var wId = kMatch ? kMatch[1].replace('/works/', '') : '';
+                    Object.keys(apollo).forEach(function (key) {
+                      if (key.indexOf('Episode:') === 0) {
+                        var epObj = apollo[key];
+                        if (epObj && epObj.id && epObj.title) {
+                          var epUrl = 'https://kakuyomu.jp/works/' + wId + '/episodes/' + epObj.id;
+                          if (!seenEpUrls.has(epUrl)) {
+                            seenEpUrls.add(epUrl);
+                            epCounter++;
+                            toc.push({ type: 'episode', title: epObj.title, url: epUrl, number: epCounter });
+                            episodeList.push({ title: epObj.title, url: epUrl, number: epCounter });
+                          }
+                        }
+                      }
+                    });
+                  } catch (e) {}
+                }
+              }
+            }
+
+            if (abortedAll) return;
+            if (episodeList.length === 0) {
+              throw new Error('エピソード一覧が見つかりませんでした。作品目次ページで実行してください。');
+            }
+
+            // 2. 全エピソード本文の連続取得ループ
+            var collectedEpisodes = [];
+            for (var i = 0; i < episodeList.length; i++) {
+              if (stopRequested) break;
+              var epInfo = episodeList[i];
+              var pct = Math.round(((i + 1) / episodeList.length) * 100);
+              pctEl.textContent = (i + 1) + ' / ' + episodeList.length + ' (' + pct + '%)';
+              barEl.style.width = pct + '%';
+              msgEl.textContent = '取得中: ' + epInfo.title;
+
+              try {
+                var epDoc = epInfo.preloadedDoc || await fetchDoc(epInfo.url);
+                var bodyEl = isNarou
+                  ? (epDoc.querySelector('.js-novel-text') || epDoc.querySelector('#novel_honbun') || epDoc.querySelector('.p-novel__body'))
+                  : (epDoc.querySelector('.widget-episodeBody') || epDoc.querySelector('.js-episode-body'));
+
+                var epTitleNode = isNarou
+                  ? (epDoc.querySelector('.p-novel__title') || epDoc.querySelector('.novel_subtitle'))
+                  : (epDoc.querySelector('.widget-episodeTitle') || epDoc.querySelector('h1'));
+
+                if (bodyEl && bodyEl.textContent.trim().length > 5) {
+                  collectedEpisodes.push({
+                    number: epInfo.number,
+                    title: workTitle,
+                    episodeTitle: epTitleNode ? epTitleNode.textContent.trim() : epInfo.title,
+                    bodyHtml: bodyEl.innerHTML,
+                    sourceUrl: epInfo.url,
+                    prevUrl: i > 0 ? episodeList[i - 1].url : '',
+                    nextUrl: i < episodeList.length - 1 ? episodeList[i + 1].url : ''
+                  });
+                }
+              } catch (epErr) {
+                console.warn('Episode skip:', epInfo.url, epErr);
+              }
+
+              // サーバー負荷配慮のための丁寧な待機（350ms）
+              if (i < episodeList.length - 1 && !stopRequested) {
+                await sleep(350);
+              }
+            }
+
+            if (abortedAll) return;
+            if (collectedEpisodes.length === 0) {
+              throw new Error('本文を取得できませんでした。');
+            }
+
+            // 3. リーダーアプリを開いて postMessage ハンドシェイクで全話データを確実に転送
+            msgEl.textContent = '全' + collectedEpisodes.length + '話を取得完了！縦書きリーダーへ送信中...';
+            pctEl.textContent = '送信中';
+            barEl.style.width = '100%';
+
+            var payload = {
+              v: 51,
+              title: workTitle,
+              workIndexUrl: workIndexUrl,
+              toc: toc,
+              episodes: collectedEpisodes
+            };
+
+            var readerWin = window.open(destUrl + '#import', 'fold6_novel_reader_tab');
+            if (!readerWin) {
+              window.__FOLD6_BATCH_RUNNING__ = false;
+              alert('ポップアップがブロックされました。ブラウザの設定でポップアップを許可してから再度実行してください。');
+              return;
+            }
+
+            var transferred = false;
+            var onReadyMsg = function (ev) {
+              if (ev && ev.data && ev.data.type === 'NOVEL_READER_READY' && !transferred) {
+                transferred = true;
+                window.removeEventListener('message', onReadyMsg);
+                readerWin.postMessage({ type: 'NOVEL_BATCH_IMPORT', payload: payload }, '*');
+                msgEl.textContent = '✓ 全' + collectedEpisodes.length + '話の送信が完了しました！';
+                pctEl.textContent = '完了';
+                setTimeout(function () {
+                  window.__FOLD6_BATCH_RUNNING__ = false;
+                  panel.remove();
+                }, 2500);
+              }
+            };
+            window.addEventListener('message', onReadyMsg);
+
+            // ハンドシェイクが返らない場合でも定期的に送信を試行
+            var retryCount = 0;
+            var retryTimer = setInterval(function () {
+              retryCount++;
+              if (transferred || retryCount > 25) {
+                clearInterval(retryTimer);
+                if (!transferred) {
+                  readerWin.postMessage({ type: 'NOVEL_BATCH_IMPORT', payload: payload }, '*');
+                }
+                window.__FOLD6_BATCH_RUNNING__ = false;
+                return;
+              }
+              readerWin.postMessage({ type: 'NOVEL_BATCH_PING' }, '*');
+            }, 400);
+
+          } catch (err) {
+            window.__FOLD6_BATCH_RUNNING__ = false;
+            msgEl.innerHTML = '<span style="color:#dc2626;font-weight:bold;">エラー: ' + err.message + '</span>';
+            pctEl.textContent = '失敗';
+          }
+        };
+
+        return `javascript:(${scraperFn.toString()})(${JSON.stringify(cleanTarget)});`;
+      }
+
+      /**
+       * 1話だけすぐ送る軽量ブックマークレット
+       */
+      function generateSingleBookmarkletCode(appUrl) {
         const cleanTarget = (appUrl || baseAppUrl).split('#')[0].split('?')[0];
         const fn = function (destUrl) {
           try {
@@ -2273,7 +2516,7 @@
 
             if (bodyHtml && bodyHtml.length > 30) {
               var payload = JSON.stringify({
-                v: 5,
+                v: 51,
                 url: u,
                 workIndexUrl: workIndexUrl || u,
                 title: title,
@@ -2295,6 +2538,101 @@
         };
 
         return `javascript:(${fn.toString()})(${JSON.stringify(cleanTarget)});`;
+      }
+
+      /**
+       * ブックマークレットから postMessage で送信された全話一括データの受信処理
+       */
+      let isProcessingBatchImport = false;
+      async function handleBatchPayloadImport(payload) {
+        if (isProcessingBatchImport || !payload || !Array.isArray(payload.episodes) || payload.episodes.length === 0) {
+          return;
+        }
+        isProcessingBatchImport = true;
+
+        try {
+          showToast(`全${payload.episodes.length}話を受信中... 端末に保存しています`);
+          const workKey = payload.workIndexUrl || payload.episodes[0].sourceUrl;
+          const workId = `web_${btoa(unescape(encodeURIComponent(workKey))).slice(0, 24)}`;
+
+          let firstSavedBook = null;
+
+          for (let i = 0; i < payload.episodes.length; i++) {
+            const rawEp = payload.episodes[i];
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawEp.bodyHtml || '';
+
+            const bookEpObj = {
+              id: workId,
+              title: payload.title || rawEp.title || 'Web小説',
+              episodeTitle: rawEp.episodeTitle || `第${i + 1}話`,
+              htmlBody: sanitizeNovelElementToHtml(tempDiv),
+              sourceUrl: rawEp.sourceUrl,
+              workIndexUrl: payload.workIndexUrl || rawEp.sourceUrl,
+              prevUrl: rawEp.prevUrl || '',
+              nextUrl: rawEp.nextUrl || '',
+              toc: payload.toc || [],
+              offlineDownloaded: true
+            };
+
+            await OfflineStore.saveEpisode(bookEpObj);
+            if (i === 0) firstSavedBook = bookEpObj;
+          }
+
+          if (firstSavedBook) {
+            renderBook(firstSavedBook, 0);
+            closeAllModals();
+            hideMenu();
+
+            // ハッシュをクリア
+            try {
+              window.history.replaceState({}, document.title, baseAppUrl);
+            } catch (e) {}
+
+            // Googleドライブ接続中なら全話パックを自動アップロード同期
+            if (GoogleDriveSync.isConnected()) {
+              showToast(`全${payload.episodes.length}話を保存しました。Googleドライブへ同期中...`);
+              await GoogleDriveSync.uploadWorkBundleToDrive(firstSavedBook);
+              firstSavedBook.syncedOnDrive = true;
+              saveCurrentProgressToLibrary();
+              await GoogleDriveSync.fullSync(true);
+              showToast(`✓ 全${payload.episodes.length}話を端末＆Googleドライブに保存しました！`);
+            } else {
+              showToast(`✓ 全${payload.episodes.length}話を一括取込しました！（目次から全話読めます）`);
+            }
+          }
+        } catch (err) {
+          showToast(`一括取込エラー: ${err.message}`);
+        } finally {
+          isProcessingBatchImport = false;
+        }
+      }
+
+      function setupBatchMessageListener() {
+        window.addEventListener('message', async (event) => {
+          const data = event.data;
+          if (!data || typeof data !== 'object') return;
+
+          if (data.type === 'NOVEL_BATCH_PING') {
+            try {
+              event.source?.postMessage({ type: 'NOVEL_READER_READY' }, '*');
+            } catch (e) {}
+          } else if (data.type === 'NOVEL_BATCH_IMPORT' && data.payload) {
+            await handleBatchPayloadImport(data.payload);
+          }
+        });
+
+        // 親ウィンドウ（ブックマークレット実行元タブ）へ準備完了を通知
+        const notifyOpenerReady = () => {
+          if (window.opener && !window.opener.closed) {
+            try {
+              window.opener.postMessage({ type: 'NOVEL_READER_READY' }, '*');
+            } catch (e) {}
+          }
+        };
+        notifyOpenerReady();
+        setTimeout(notifyOpenerReady, 300);
+        setTimeout(notifyOpenerReady, 900);
       }
 
       async function handleIncomingExternalImport() {
@@ -2321,9 +2659,6 @@
               await OfflineStore.saveEpisode(bookData);
               renderBook(bookData, 0);
               showToast(`ブラウザから「${bookData.episodeTitle}」を直接取り込みました！`);
-              if (bookData.workIndexUrl && bookData.workIndexUrl !== bookData.sourceUrl) {
-                fetchAndAttachTocInBackground(bookData.workIndexUrl, bookData.id);
-              }
               return true;
             }
           } catch (e) {}
@@ -2405,7 +2740,7 @@
           listEl.innerHTML = `
             <div class="text-center opacity-70 py-10 px-4 space-y-2">
               <p>この作品の目次データはまだありません。</p>
-              <p class="text-[11px]">Web小説のURLを読み込むと全エピソード一覧が自動的に表示されます。</p>
+              <p class="text-[11px]">上部「連携」の<strong>全話一括取込ブックマークレット</strong>を使うと、全エピソード一覧と本文が一括で登録されます。</p>
             </div>
           `;
           return;
@@ -2495,27 +2830,24 @@
         try {
           const lib = getLibrary();
           const idx = lib.findIndex(item => item.id === currentBook.id);
-          const record = {
+          const lightRecord = {
             ...currentBook,
             savedPage: currentPage,
             savedTotalPages: totalPages,
             updatedAt: Date.now()
           };
+          // 容量節約のため、Web作品はIndexedDBに本文を保存しLocalStorageは軽量メタデータに保つ
+          if (lightRecord.sourceUrl) {
+            delete lightRecord.htmlBody;
+          }
           if (idx >= 0) {
-            lib[idx] = record;
+            lib[idx] = lightRecord;
           } else {
-            lib.unshift(record);
+            lib.unshift(lightRecord);
           }
           localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(lib.slice(0, 30)));
           localStorage.setItem(STORAGE_KEYS.CURRENT_ID, currentBook.id);
-        } catch (e) {
-          try {
-            const compactBook = { ...currentBook, toc: [] };
-            const lib = getLibrary().slice(0, 6);
-            lib[0] = { ...compactBook, savedPage: currentPage, savedTotalPages: totalPages, updatedAt: Date.now() };
-            localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(lib));
-          } catch (_) {}
-        }
+        } catch (e) {}
       }
 
       function renderLibraryList() {
@@ -2556,7 +2888,6 @@
           `;
         }).join('');
 
-        // Driveから全話取得ボタン
         listEl.querySelectorAll('.btn-pull-drive-book').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             e.stopPropagation();
@@ -2568,7 +2899,6 @@
           });
         });
 
-        // 作品を開くボタン（未DLならDrive復元またはWeb取得を自動試行）
         listEl.querySelectorAll('.btn-resume-book').forEach(btn => {
           btn.addEventListener('click', async () => {
             const id = btn.getAttribute('data-id');
@@ -2615,7 +2945,7 @@
           const allEpisodes = await OfflineStore.getAllEpisodes();
           const backupObj = {
             app: 'Fold6NovelReader',
-            version: 5,
+            version: 51,
             exportedAt: Date.now(),
             library: getLibrary(),
             episodes: allEpisodes
@@ -2673,7 +3003,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           dom.toast.classList.remove('show');
-        }, 2800);
+        }, 3000);
       }
 
       function syncSettingsUi() {
@@ -2868,7 +3198,6 @@
           showToast(`しおりを保存しました（${currentPage + 1} / ${totalPages} 頁）`);
         });
 
-        // Googleドライブ同期モーダル関連
         document.getElementById('btn-open-gdrive').addEventListener('click', () => {
           document.getElementById('input-gdrive-client-id').value = GoogleDriveSync.getClientId();
           document.getElementById('chk-gdrive-autosync').checked = GoogleDriveSync.isAutoSyncEnabled();
@@ -2898,7 +3227,6 @@
           }
         });
 
-        // 手動JSONバックアップ書き出し・復元
         document.getElementById('btn-export-backup-json').addEventListener('click', exportFullBackupJson);
         document.getElementById('input-import-backup-json').addEventListener('change', (e) => {
           const file = e.target.files[0];
@@ -2955,6 +3283,21 @@
 
         const bridgeUrlInput = document.getElementById('input-bridge-app-url');
         bridgeUrlInput.value = baseAppUrl.startsWith('http') ? baseAppUrl : 'https://kenichimisono-sys.github.io/novel-reader/';
+
+        // 【新機能】全話一括取込ブックマークレットのコピー
+        document.getElementById('btn-copy-batch-bookmarklet').addEventListener('click', () => {
+          const targetApp = bridgeUrlInput.value.trim();
+          if (!targetApp.startsWith('http')) {
+            showToast('先にGitHub Pages等の公開URLを入力してください');
+            bridgeUrlInput.focus();
+            return;
+          }
+          const bmCode = generateBatchScraperBookmarkletCode(targetApp);
+          copyTextToClipboard(bmCode);
+          showToast('全話一括取込ブックマークレットをコピーしました！');
+        });
+
+        // 1話単体送信ブックマークレットのコピー
         document.getElementById('btn-copy-bookmarklet').addEventListener('click', () => {
           const targetApp = bridgeUrlInput.value.trim();
           if (!targetApp.startsWith('http')) {
@@ -2962,9 +3305,9 @@
             bridgeUrlInput.focus();
             return;
           }
-          const bmCode = generateBookmarkletCode(targetApp);
+          const bmCode = generateSingleBookmarkletCode(targetApp);
           copyTextToClipboard(bmCode);
-          showToast('ブックマークレットをコピーしました！');
+          showToast('1話単体送信ブックマークレットをコピーしました！');
         });
 
         document.getElementById('btn-paste-clipboard-url').addEventListener('click', async () => {
@@ -3116,6 +3459,7 @@
         loadSettings();
         bindEvents();
         syncSettingsUi();
+        setupBatchMessageListener();
 
         const imported = await handleIncomingExternalImport();
         if (imported) return;
@@ -3123,6 +3467,15 @@
         const lastId = localStorage.getItem(STORAGE_KEYS.CURRENT_ID);
         const lib = getLibrary();
         const lastBook = lib.find(b => b.id === lastId);
+
+        if (lastBook && lastBook.sourceUrl) {
+          const cachedEp = await OfflineStore.getEpisode(lastBook.sourceUrl);
+          if (cachedEp) {
+            cachedEp.toc = lastBook.toc || cachedEp.toc;
+            renderBook(cachedEp, lastBook.savedPage || 0);
+            return;
+          }
+        }
 
         if (lastBook) {
           renderBook(lastBook, lastBook.savedPage || 0);
